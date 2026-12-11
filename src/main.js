@@ -34,10 +34,12 @@ function start(){
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   game.prepend(renderer.domElement);
   renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Graphics context lost. Reload the page.');});
-  const scene=new T.Scene();scene.background=new T.Color(0xa6d9dc);scene.fog=new T.Fog(0xa6d9dc,22,64);
+  const crystal=level.theme==='crystal',canopy=level.theme==='canopy';
+  const sky=crystal?0x454862:canopy?0xf0cda0:0xa6d9dc;
+  const scene=new T.Scene();scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,22,64);
   const camera=new T.PerspectiveCamera(45,1,.1,100);
-  scene.add(new T.HemisphereLight(0xfff6dd,0x526e60,2.1));
-  const light=new T.DirectionalLight(0xffe8bc,2.2);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-13,right:13,top:12,bottom:-12,near:.5,far:45});light.shadow.bias=-.0005;scene.add(light,light.target);
+  scene.add(new T.HemisphereLight(crystal?0xc5dcff:0xfff6dd,crystal?0x57546d:0x526e60,2.1));
+  const light=new T.DirectionalLight(crystal?0xc8d7ff:canopy?0xffd39a:0xffe8bc,2.2);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-13,right:13,top:12,bottom:-12,near:.5,far:45});light.shadow.bias=-.0005;scene.add(light,light.target);
   const gems=createWorld(scene,level),dino=createDino(),dust=createDust(scene);scene.add(dino.root);
   const input=createInput(),p=newPlayer(level);let count=0,camX=p.x+1.5,camY=Math.max(1.5,p.y+1.2);showZone(p.x);
   const hint=document.querySelector('#hint'),gemLabel=document.querySelector('#gems'),fps=document.querySelector('#fps');

@@ -84,3 +84,13 @@
 
 #zone-name{font-size:10px;color:#d0ebbd;letter-spacing:0}#zone-name[hidden]{display:none}
 @media(max-width:420px){.map-node{height:66px}.node-number{min-width:44px;min-height:44px}.node-name{font-size:10px;padding:2px 4px}}
+
+/* Paths to new trails overlay the established map artwork; nodes remain above them. */
+.map-routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.map-node{z-index:2}
+.map-routes path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.route-open .route-outline{stroke:#846c45;stroke-width:28}
+.route-open .route-line{stroke:#f0d29a;stroke-width:19}
+.route-locked .route-outline{stroke:#587e48;stroke-width:22;opacity:.55}
+.route-locked .route-line{stroke:#d4d7a4;stroke-width:9;stroke-dasharray:9 15}
+@media(max-width:420px){.map-node{width:90px}.node-name{white-space:normal;max-width:90px;line-height:1.05;text-align:center}}
