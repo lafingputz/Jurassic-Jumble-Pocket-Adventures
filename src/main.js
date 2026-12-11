@@ -23,6 +23,9 @@ try{start();}catch(e){console.error(e);fail(e);}
 function start(){
   const level=getLevel(new URLSearchParams(location.search).get('level'));
   const enemyRewardTotal=countRewards(level.enemies);
+  const zoneLabel=document.querySelector('#zone-name');
+  let lastZone='';
+  function showZone(x){if(!level.zones)return;const z=level.zones.findLast(s=>x>=s.x)?.name||level.zones[0].name;if(z!==lastZone){lastZone=z;zoneLabel.hidden=false;zoneLabel.textContent=z;}}
   const returnToMap=()=>location.assign(mapHref(location.pathname,level.id));
   document.querySelector('#back-map').addEventListener('click',()=>{if(confirm('Return to the world map? Your current level run will reset.'))returnToMap();});
   document.querySelector('#results-map').addEventListener('click',returnToMap);
@@ -36,7 +39,7 @@ function start(){
   scene.add(new T.HemisphereLight(0xfff6dd,0x526e60,2.1));
   const light=new T.DirectionalLight(0xffe8bc,2.2);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-13,right:13,top:12,bottom:-12,near:.5,far:45});light.shadow.bias=-.0005;scene.add(light,light.target);
   const gems=createWorld(scene,level),dino=createDino(),dust=createDust(scene);scene.add(dino.root);
-  const input=createInput(),p=newPlayer(level);let count=0,camX=p.x+1.5,camY=Math.max(1.5,p.y+1.2);
+  const input=createInput(),p=newPlayer(level);let count=0,camX=p.x+1.5,camY=Math.max(1.5,p.y+1.2);showZone(p.x);
   const hint=document.querySelector('#hint'),gemLabel=document.querySelector('#gems'),fps=document.querySelector('#fps');
   document.querySelector('#version').textContent='v'+pkg.version;
   const originalHint=hint.innerHTML;
@@ -142,7 +145,7 @@ function start(){
       const nextCheckpoint=checkpointAt(p,progress,level);
       if(nextCheckpoint>=0){progress.checkpoint=nextCheckpoint;sound('checkpoint');showCheckpoint();message('Checkpoint reached!');}
     }
-    dino.animate(p,elapsed,dt,bite.time);dust.update(dt);
+    showZone(p.x);dino.animate(p,elapsed,dt,bite.time);dust.update(dt);
     dino.root.visible=health.invulnerable<=0||Math.floor(health.invulnerable*14)%2===0;
     noticeTime=Math.max(0,noticeTime-dt);if(noticeTime===0)notice.hidden=true;
     for(const g of gems){if(g.collected)continue;g.mesh.rotation.y=elapsed*2.1;g.mesh.position.y=g.y+Math.sin(elapsed*3+g.x)*.11;if(Math.abs(p.x-g.x)<.72&&Math.abs(p.y+.7-g.mesh.position.y)<.8){g.collected=true;g.mesh.visible=false;collect();}}

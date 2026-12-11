@@ -3,6 +3,7 @@ import {world,selectedNode,levelHref} from './map-logic.js';
 import {browserProgressStorage,loadProgress,saveProgress,cleanProgress,nodeStatus,completionCount} from './adventure-progress.js';
 import mapArt from './fernleaf-map.svg';
 import lockedArt from './fernleaf-map-locked.svg';
+import allOpenArt from './fernleaf-map-all-open.svg';
 export function startOverworld(version){
   const root=document.querySelector('#overworld');
   const storage=browserProgressStorage();
@@ -13,7 +14,7 @@ export function startOverworld(version){
   const buttons=new Map(),note=root.querySelector('#map-note');
   let storageOK=Boolean(storage);
   function refresh(){
-    root.querySelector('#map-art').src=nodeStatus(progress,'1-2')==='locked'?lockedArt:mapArt;
+    root.querySelector('#map-art').src=nodeStatus(progress,'1-2')==='locked'?lockedArt:nodeStatus(progress,'1-3')==='locked'?mapArt:allOpenArt;
     const count=completionCount(progress);
     note.textContent=count+' / '+world.nodes.length+' levels complete. '+(storageOK?(storage.mode==='local'?'Saved on this browser.':'Saved in this tab only.'):'Storage unavailable; unlocks cannot be retained.');
     for(const [id,b] of buttons){
@@ -37,7 +38,7 @@ export function startOverworld(version){
     root.querySelector('#map-friends').textContent='🦕 '+(rec?totals.friends+' / ':'')+totals.friends+' '+(totals.friends===1?'friend':'friends');
     play.disabled=state==='locked';
     play.textContent=state==='locked'?'Locked 🔒':rec?'Replay level ▶':'Play level ▶';
-    root.querySelector('#map-message').textContent=state==='locked'?'Complete '+getLevel(node.requires).name+' to unlock this trail.':rec?'Best completed run. Replay to improve your amber total.':'Recover every egg and rescue every friend!';
+    root.querySelector('#map-message').textContent=state==='locked'?'Complete '+getLevel(node.requires).name+' to unlock this trail.':rec?'Best completed run. Replay to improve your amber total.':level.theme==='ruins'?'Explore four regions, cross rivers and rescue every friend.':'Recover every egg and rescue every friend!';
   }
   play.addEventListener('click',()=>{if(nodeStatus(progress,selected.levelId)!=='locked')location.assign(levelHref(selected.levelId));});
   for(const node of world.nodes){

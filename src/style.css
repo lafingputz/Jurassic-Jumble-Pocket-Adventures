@@ -81,3 +81,6 @@
 .map-footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .map-footer a{color:#fff5cb;text-decoration:underline;display:flex;align-items:center}
 @media(max-height:360px){.title-content h1{font-size:36px;margin:5px 0}.title-content h2{font-size:14px}.title-content p{font-size:12px;margin:6px 0}.title-content .audio-controls{margin-top:5px}.title-content>small{margin-top:4px}}
+
+#zone-name{font-size:10px;color:#d0ebbd;letter-spacing:0}#zone-name[hidden]{display:none}
+@media(max-width:420px){.map-node{height:66px}.node-number{min-width:44px;min-height:44px}.node-name{font-size:10px;padding:2px 4px}}

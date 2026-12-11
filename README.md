@@ -2,7 +2,7 @@
 
 A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Three.js and a custom JavaScript game engine.
 
-**Version 0.7.0 — Title, pause, audio and persistent browser saves**
+**Version 0.8.0 — Ancient Fern Ruins adventure level**
 
 [Play on GitHub Pages](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/)
 
@@ -15,12 +15,13 @@ A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Thre
 - Touch: hold either side of the movement rocker and slide across without lifting to reverse; center or release to stop. Jump and bite remain separate multitouch buttons. Landscape recommended.
 - Pause button or Escape: pause/resume, restart or return to map. Switching to another app/tab pauses active gameplay. Music and sound effects are separately toggled from title and pause screens; Web Audio starts after a user gesture. Original synthesized placeholder audio requires no downloads.
 - Restart button: reset player, hearts, enemies, gems, breakables, eggs and dinosaur rescues.
-- Approach three eggs to recover them. Bite two wooden cages to rescue friends. All eggs and friends are the main objectives; 36 amber gems are optional for 100% completion. Objectives persist through defeat and falls. Touch the exit at the far right after completing the main objectives; the results screen offers replay or continued exploration. The title screen is the default entry screen; Start/Continue adventure opens the map. Use Map during a run (confirmation required, current run resets) or World map on the results screen. Completing a level at its exit automatically saves completed levels, unlocks and best amber using localStorage; the next trail unlocks. Existing session records migrate when no permanent save exists. A session-only fallback is used if permanent storage is blocked. Clearing site data or switching devices/browsers loses local access to the save; no cloud sync or mid-level save.
+- Approach eggs to recover them. Bite wooden cages to rescue friends. All eggs and friends are the main objectives; amber is optional for ordinary completion and required for 100%. Objectives persist through defeat and falls. Touch the exit at the far right after completing the main objectives; the results screen offers replay or continued exploration. The title screen is the default entry screen; Start/Continue adventure opens the map. Use Map during a run (confirmation required, current run resets) or World map on the results screen. Completing a level at its exit automatically saves completed levels, unlocks and best amber using localStorage; the next trail unlocks. Existing session records migrate when no permanent save exists. A session-only fallback is used if permanent storage is blocked. Clearing site data or switching devices/browsers loses local access to the save; no cloud sync or mid-level save.
 - Contact with a beetle costs a heart. In Fernleaf Trail, two automatic ground checkpoints activate at x=26 and x=31.5. Mossy Crossing has one at x=22. At zero hearts, return to the latest checkpoint (or start) with full health, retaining collectibles, defeated enemies and rescues. Falling returns to the latest checkpoint without costing a heart; restart clears checkpoints.
 
-## Test courses
+## Adventure levels
 - [1-1 Fernleaf Trail](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-1): original course, 36 amber, 3 eggs, 2 friends, 2 checkpoints.
 - [1-2 Mossy Crossing](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-2): alternate course, 21 amber, 2 eggs, 1 friend, 1 checkpoint.
+- [1-3 Ancient Fern Ruins](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-3): longer authored adventure, 62 amber, 4 eggs, 4 friends, 3 checkpoints, 3 river gaps and 4 regions. Unlocks after completing 1-2. The two introductory courses and their save totals are unchanged.
 - The default URL shows the title; ?map=1 and unknown level queries show the 2D overworld. Level 1-1 starts available, and 1-2 unlocks after completing 1-1 at its exit. Locked direct URLs redirect to the map. Returning to the map highlights the course you left. Replays start fresh without erasing best completed runs. Records survive navigation, reload and ordinary browser closure when localStorage is available. Reset adventure clears saved records and unlocks after confirmation.
 
 ## Development
@@ -52,10 +53,15 @@ WebGL 2 is required.
 
 - v0.6.3: sequential level unlocking, locked route artwork, guarded direct level links, per-level best completed amber and 100% markers, sessionStorage completion records and confirmed adventure reset. 37/37 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, 60 FPS; no issues.
 
-- v0.7.0: title screen, pause menu, automatic browser-local progress and audio settings, session migration/fallback, synthesized music and gameplay sound effects. Mobile acceptance pending.
+- v0.7.0: title screen, pause menu, automatic browser-local progress and audio settings, session migration/fallback, synthesized music and gameplay sound effects. 45/45 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, FPS not recorded, performance smooth, no issues.
+
+- v0.8.0: new 1-3 Ancient Fern Ruins, expanded scenery, four named regions, three river crossings, elevated collectible routes, four eggs and friends, four enemies, eight breakables, three safe checkpoints and sequential unlock. Existing level definitions and save format retained. Mobile acceptance pending.
 
 ## Progression roadmap
 - v0.6.1: data-driven level loading.
 - v0.6.2: 2D overworld map with connected level nodes (not an explorable sandbox).
 - v0.6.3: level selection, path unlocking and replay.
 - v0.7.0: menus, audio and persistent save data.
+- v0.8.0: first full authored adventure level.
+- v0.9.0: additional levels and visual polish.
+- v1.0.0: first complete world.
