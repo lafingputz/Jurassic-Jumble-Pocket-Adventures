@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {objectSpecs,rewardTotal,nearestTarget} from './combat.js';
-export function createBreakables(scene,onCollect){
+export function createBreakables(scene,onCollect,extraRewards=0){
   const wood=new T.MeshStandardMaterial({color:0xaf713f,roughness:1});
   const trim=new T.MeshStandardMaterial({color:0x704324,roughness:1});
   const clay=new T.MeshStandardMaterial({color:0xc46e48,roughness:.85});
@@ -33,7 +33,7 @@ export function createBreakables(scene,onCollect){
     }
     return {...spec,maxHp:spec.hp,group,model,material,shake:0};
   });
-  const rewards=Array.from({length:rewardTotal},()=>{
+  const rewards=Array.from({length:rewardTotal+extraRewards},()=>{
     const mesh=new T.Mesh(gemGeo,amber);mesh.visible=false;scene.add(mesh);
     return {mesh,active:false,x:0,y:0,vx:0,vy:0,age:0,settled:false,minX:0,maxX:0,homeX:0};
   });
@@ -51,6 +51,9 @@ export function createBreakables(scene,onCollect){
       d.vx=(Math.random()-.5)*5;d.vy=2+Math.random()*3;d.vz=(Math.random()-.5)*3;
       d.mesh.visible=true;
     }
+    releaseRewards(o);
+  }
+  function releaseRewards(o){
     for(let i=0;i<o.reward;i++){
       const g=rewards[nextReward++];if(!g)throw Error('Amber pool exhausted');
       g.active=true;g.x=g.homeX=o.x+(i-(o.reward-1)/2)*.12;g.y=o.y+.72;g.age=0;
@@ -59,8 +62,8 @@ export function createBreakables(scene,onCollect){
       g.mesh.position.set(g.x,g.y,0);g.mesh.visible=true;
     }
   }
-  function hit(p){
-    const o=nearestTarget(objects,p);if(!o)return;
+  function hitTarget(o){
+    if(!o||o.hp<=0)return;
     o.hp--;o.shake=.19;
     if(o.hp===0){o.group.visible=false;scatter(o);}
   }
@@ -103,5 +106,5 @@ export function createBreakables(scene,onCollect){
       g.mesh.position.set(g.x,g.y,0);g.mesh.rotation.y=t*2.6+g.homeX;
     }
   }
-  return {hit,reset,update,total:rewardTotal};
+  return {targets:objects,hit:p=>hitTarget(nearestTarget(objects,p)),hitTarget,releaseRewards,reset,update,total:rewardTotal};
 }
