@@ -4,7 +4,9 @@ A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Thre
 
 **Version 0.6.1 — Data-driven level loading**
 
-[Play on Netlify](https://jurassic-jumble-pocket-adventures.netlify.app)
+[Play on GitHub Pages](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/) (once Pages is enabled)
+
+[Legacy Netlify build](https://jurassic-jumble-pocket-adventures.netlify.app)
 
 ## Controls
 - Left/right arrows or A/D: movement.
@@ -16,12 +18,12 @@ A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Thre
 - Contact with a beetle costs a heart. Two automatic ground checkpoints activate at x=21.5 and x=30.8. At zero hearts, return to the latest checkpoint (or start) with full health, retaining collectibles, defeated enemies and rescues. Falling returns to the latest checkpoint without costing a heart; restart clears checkpoints.
 
 ## Test courses
-- [1-1 Fernleaf Trail](https://jurassic-jumble-pocket-adventures.netlify.app/?level=1-1): original course, 36 amber, 3 eggs, 2 friends, 2 checkpoints.
-- [1-2 Mossy Crossing](https://jurassic-jumble-pocket-adventures.netlify.app/?level=1-2): alternate course, 21 amber, 2 eggs, 1 friend, 1 checkpoint.
+- [1-1 Fernleaf Trail](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-1): original course, 36 amber, 3 eggs, 2 friends, 2 checkpoints.
+- [1-2 Mossy Crossing](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-2): alternate course, 21 amber, 2 eggs, 1 friend, 1 checkpoint.
 - The default or an unknown level query loads 1-1. Direct URLs load independent fresh runs; replay restarts the selected course. These temporary URLs will be replaced by the overworld's level selection workflow. No persistent save yet.
 
 ## Development
-Node.js 22 recommended. Run `npm install`, `npm test`, `npm run dev`, or `npm run build`. Netlify builds the main branch into dist using netlify.toml.
+Node.js 22 recommended. Run `npm install`, `npm test`, `npm run dev`, or `npm run build`. GitHub Actions tests and builds the main branch, then deploys dist to GitHub Pages using the repository subpath as Vite's base. In repository Settings > Pages, select GitHub Actions as the publishing source, then run the existing Test, build and deploy to GitHub Pages workflow if needed. No package lock is currently committed, so CI uses npm install rather than npm ci. The Netlify configuration is retained for the legacy fallback; stop its automatic builds in Netlify to conserve credits.
 
 ## Prototype scope
 Procedural placeholder dinosaur, scenery, one-way platforms, camera follow, basic physics, 36 amber gems (12 placed, 18 from breakables, 6 from enemies), a grounded bite attack, six non-solid destructibles, bouncing/magnetic amber rewards, debris, version/FPS display and touch/keyboard input. Two ground beetles patrol and approach nearby players, with one-hit defeats, a three-heart HUD, knockback and temporary invulnerability. Three recoverable eggs, two bite-open rescue cages, celebration animations and objective counters. Aerial attacks, combos, level transitions, save data, gamepad and final artwork are not implemented yet.
