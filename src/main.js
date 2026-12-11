@@ -7,6 +7,8 @@ import {createDust} from './particles.js';
 import {createBite,nearestTarget} from './combat.js';
 import {createEnemies} from './enemies.js';
 import {createObjectives} from './objectives.js';
+import {createLevelMarkers} from './level-markers.js';
+import {newProgress,checkpointAt,spawnAtCheckpoint,updateExit,completionSummary} from './level-progress.js';
 import {enemyRewardTotal,newHealth,tickHealth,takeDamage} from './enemy-logic.js';
 import {createBreakables} from './breakables.js';
 import {newPlayer,step} from './physics.js';
@@ -28,6 +30,10 @@ function start(){
   const hint=document.querySelector('#hint'),gemLabel=document.querySelector('#gems'),fps=document.querySelector('#fps');
   document.querySelector('#version').textContent='v'+pkg.version;
   const originalHint=hint.innerHTML;
+  const progress=newProgress(),markers=createLevelMarkers(scene);
+  const checkpointLabel=document.querySelector('#checkpoint'),resultsPanel=document.querySelector('#results-panel');
+  const resultStats=document.querySelector('#result-stats'),resultTitle=document.querySelector('#result-title');
+  let paused=false;
   const health=newHealth(),healthLabel=document.querySelector('#health'),notice=document.querySelector('#notice');
   let noticeTime=0;
   const breakables=createBreakables(scene,collect,enemyRewardTotal);
@@ -46,17 +52,22 @@ function start(){
   }
   function message(text){notice.textContent=text;noticeTime=1.8;notice.hidden=false;}
   showHealth();
-  function respawnAfterDefeat(){
-    Object.assign(p,newPlayer());Object.assign(health,newHealth());health.invulnerable=1.2;
+  function moveToCheckpoint(){
+    Object.assign(p,newPlayer(),spawnAtCheckpoint(progress));
     input.clear();dino.reset();dust.clear();bite.reset();jump=attack=false;
-    camX=p.x+1.5;camY=1.5;showHealth();message('Try again! Your progress is safe.');
+    camX=p.x+1.5;camY=Math.max(1.5,p.y+1.2);
+  }
+  function respawnAfterDefeat(){
+    moveToCheckpoint();Object.assign(health,newHealth());health.invulnerable=1.2;
+    showHealth();message('Try again! Your progress is safe.');
   }
   function showObjectives(){
     const o=objectives.progress();
     eggLabel.textContent='🥚 '+o.eggs+' / '+objectives.eggTotal;
     friendLabel.textContent='🦕 '+o.friends+' / '+objectives.friendTotal;
-    if(o.complete&&count===total)hint.textContent='100% complete! Tap ↻ to play again.';
-    else if(o.complete)hint.textContent='All eggs and friends safe! Amber is optional.';
+    markers.update(progress.checkpoint,o.complete);
+    if(o.complete&&count===total)hint.textContent='100% collected! Head to the exit.';
+    else if(o.complete)hint.textContent='All friends and eggs safe! Head to the exit.';
     else if(count===total)hint.textContent='All amber collected! Find the remaining eggs and friends.';
   }
   function objectiveEvent(kind){
@@ -65,9 +76,19 @@ function start(){
     message(o.complete?'All eggs and friends rescued!':kind==='egg'?'Egg recovered!':'Friend rescued!');
   }
   function collect(){count++;gemLabel.textContent='◆ '+count+' / '+total;showObjectives();}
-  showObjectives();
+  function showCheckpoint(){checkpointLabel.textContent=progress.checkpoint<0?'⚑ Start':'⚑ '+(progress.checkpoint+1)+'/2';markers.update(progress.checkpoint,objectives.progress().complete);}
+  function finishLevel(){
+    const s=completionSummary(objectives.progress(),count,total);
+    paused=true;input.clear();bite.reset();jump=attack=false;acc=0;p.vx=0;
+    resultTitle.textContent=s.perfect?'100% Complete!':'Level Complete!';
+    resultStats.textContent='🥚 Eggs: '+s.eggs+' / '+objectives.eggTotal+'  ·  🦕 Friends: '+s.friends+' / '+objectives.friendTotal+'  ·  ◆ Amber: '+s.amber+' / '+s.total;
+    resultsPanel.hidden=false;document.querySelector('#explore').focus();
+  }
+  document.querySelector('#explore').addEventListener('click',()=>{input.clear();jump=attack=false;acc=0;paused=false;resultsPanel.hidden=true;hint.textContent=count===total?'100% complete! Exit again or replay.':'Level complete! Explore for remaining amber.';});
+  document.querySelector('#replay').addEventListener('click',reset);
+  showObjectives();showCheckpoint();
   gemLabel.textContent='◆ 0 / '+total;
-  function reset(){Object.assign(p,newPlayer());input.clear();dino.reset();dust.clear();breakables.reset();enemies.reset();objectives.reset();bite.reset();Object.assign(health,newHealth());showHealth();notice.hidden=true;noticeTime=0;dino.root.visible=true;jump=false;attack=false;acc=0;count=0;camX=p.x+1.5;camY=1.5;for(const g of gems){g.collected=false;g.mesh.visible=true;}gemLabel.textContent='◆ 0 / '+total;hint.innerHTML=originalHint;showObjectives();}
+  function reset(){paused=false;resultsPanel.hidden=true;Object.assign(progress,newProgress());Object.assign(p,newPlayer());input.clear();dino.reset();dust.clear();breakables.reset();enemies.reset();objectives.reset();bite.reset();Object.assign(health,newHealth());showHealth();notice.hidden=true;noticeTime=0;dino.root.visible=true;jump=false;attack=false;acc=0;count=0;camX=p.x+1.5;camY=1.5;for(const g of gems){g.collected=false;g.mesh.visible=true;}gemLabel.textContent='◆ 0 / '+total;hint.innerHTML=originalHint;showObjectives();showCheckpoint();}
   document.querySelector('#reset').addEventListener('click',reset);
   function resize(){const w=Math.max(1,game.clientWidth),h=Math.max(1,game.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   window.addEventListener('resize',resize);resize();
@@ -75,12 +96,13 @@ function start(){
   function frame(now){
     requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;elapsed+=dt;acc+=dt;frames++;fpsTime+=dt;
     if(fpsTime>=.5){fps.textContent=Math.round(frames/fpsTime)+' FPS';frames=0;fpsTime=0;}
+    if(paused){acc=0;return;}
     jump=input.takeJump()||jump;attack=input.takeAttack()||attack;
     while(acc>=fixed){
-      const wasGrounded=p.grounded,oldY=p.y,oldVy=p.vy;
+      const wasGrounded=p.grounded,oldVy=p.vy;
       tickHealth(health,fixed);
-      step(p,input.axis(),jump,fixed,health.knockback>0);jump=false;acc-=fixed;
-      if(oldY < -7 && p.grounded && p.y===0){dino.reset();dust.clear();bite.reset();attack=false;health.knockback=0;health.invulnerable=Math.max(health.invulnerable,1.2);}
+      const fell=step(p,input.axis(),jump,fixed,health.knockback>0);jump=false;acc-=fixed;
+      if(fell){moveToCheckpoint();health.knockback=0;health.invulnerable=Math.max(health.invulnerable,1.2);message('Back to safety!');}
       else if(!wasGrounded&&p.grounded&&oldVy < -2){dino.land(-oldVy);dust.land(p.x,p.y,-oldVy);}
       enemies.update(p,fixed);
       bite.update(p,attack&&health.knockback===0,fixed);attack=false;
@@ -90,11 +112,16 @@ function start(){
         if(health.hearts===0)respawnAfterDefeat();else message('Ouch!');
       }
       breakables.update(p,fixed,elapsed);objectives.update(p,fixed,elapsed);
+      const nextCheckpoint=checkpointAt(p,progress);
+      if(nextCheckpoint>=0){progress.checkpoint=nextCheckpoint;showCheckpoint();message('Checkpoint reached!');}
     }
     dino.animate(p,elapsed,dt,bite.time);dust.update(dt);
     dino.root.visible=health.invulnerable<=0||Math.floor(health.invulnerable*14)%2===0;
     noticeTime=Math.max(0,noticeTime-dt);if(noticeTime===0)notice.hidden=true;
     for(const g of gems){if(g.collected)continue;g.mesh.rotation.y=elapsed*2.1;g.mesh.position.y=g.y+Math.sin(elapsed*3+g.x)*.11;if(Math.abs(p.x-g.x)<.72&&Math.abs(p.y+.7-g.mesh.position.y)<.8){g.collected=true;g.mesh.visible=false;collect();}}
+    const exit=updateExit(progress,p,objectives.progress());
+    if(exit==='locked')message('Recover every egg and rescue every friend first!');
+    if(exit==='complete')finishLevel();
     camX+=(p.x+1.5-camX)*(1-Math.exp(-6*dt));camY+=(Math.max(1.5,p.y+1.2)-camY)*(1-Math.exp(-4*dt));
     const distance=camera.aspect<1?13:10.5;camera.position.set(camX,camY+3.5,distance);camera.lookAt(camX,camY,0);
     light.position.set(camX-3,12,7);light.target.position.set(camX,0,0);renderer.render(scene,camera);

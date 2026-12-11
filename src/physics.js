@@ -19,5 +19,6 @@ export function step(p,axis,jump,dt,knockback=false){
     for(const b of platforms)if(Math.abs(p.x-b.x)<b.w/2+.25&&oldY>=b.top-.001&&p.y<=b.top)landing=Math.max(landing,b.top);
     if(landing>-Infinity){p.y=landing;p.vy=0;p.grounded=true;}
   }
-  if(p.y < -8)Object.assign(p,newPlayer());
+  if(p.y < -8){Object.assign(p,newPlayer());return true;}
+  return false;
 }
