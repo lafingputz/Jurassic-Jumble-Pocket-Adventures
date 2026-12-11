@@ -1064,7 +1064,7 @@ export const levels=[
     ],
     "friends": [
       {
-        "x": 15,
+        "x": 17,
         "y": 0,
         "color": 10212336
       },
@@ -1461,12 +1461,12 @@ export const levels=[
     ],
     "friends": [
       {
-        "x": 17,
+        "x": 19,
         "y": 0,
         "color": 8636904
       },
       {
-        "x": 41,
+        "x": 45,
         "y": 0,
         "color": 15246443
       },

@@ -2,7 +2,7 @@
 
 A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Three.js and a custom JavaScript game engine.
 
-**Version 0.9.0 — Crystal Hollow and Canopy Heights**
+**Version 0.9.1 — Rescue cage visibility fix**
 
 [Play on GitHub Pages](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/)
 
@@ -59,7 +59,9 @@ WebGL 2 is required.
 
 - v0.8.0: new 1-3 Ancient Fern Ruins, expanded scenery, four named regions, three river crossings, elevated collectible routes, four eggs and friends, four enemies, eight breakables, three safe checkpoints and sequential unlock. Existing level definitions and save format retained. 44/44 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, FPS not recorded, performance smooth, no issues.
 
-- v0.9.0: two new sequential adventure levels, distinct crystal and golden canopy palettes, procedural scenic props, five-node overworld with dynamic route overlays, existing level definitions and save format preserved. Mobile acceptance pending.
+- v0.9.0: two new sequential adventure levels, distinct crystal and golden canopy palettes, procedural scenic props, five-node overworld with dynamic route overlays, existing level definitions and save format preserved. 50/50 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, 60 FPS. Visual note: first rescue cages reported clipping into platforms in Crystal Hollow and Canopy Heights.
+
+- v0.9.1: repositioned first Crystal Hollow cage (15 to 17), first Canopy Heights cage (17 to 19) and second Canopy Heights cage (41 to 45). Added full cage-footprint support and platform-clearance regression test across all 14 friends. Objective counts, existing save records and other level geometry unchanged. Mobile acceptance pending.
 
 ## Progression roadmap
 - v0.6.1: data-driven level loading.

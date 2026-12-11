@@ -12,3 +12,6 @@ test('reward lanes reflect each course',()=>{assert.equal(rewardLane(defaultLeve
 test('all placed items and spawn markers are supported by platforms',()=>{for(const l of levels){for(const p of [l.spawn,l.exit,...l.checkpoints,...l.eggs,...l.friends,...l.breakables,...l.enemies,...l.gems.map(([x,y])=>({x,y}))])assert.ok(l.platforms.some(b=>Math.abs(b.x-p.x)<=b.w/2&&b.top===p.y),l.id+': '+JSON.stringify(p));}});
 
 test('checkpoint flags are clear of overhead platforms',()=>{for(const l of levels){for(const c of l.checkpoints){const left=c.x-.31,right=c.x+.59;assert.ok(!l.platforms.some(p=>p.top>c.y&&p.top-.42<c.y+1.88&&p.x+p.w/2>left&&p.x-p.w/2<right),l.id+' checkpoint '+c.x);}}});
+
+// Cage extents include the outer corner posts (x +/- .7075) and roof (y 1.4275), rounded up for clearance.
+test('rescue cages have full ground support and clear overhead platforms',()=>{for(const l of levels){for(const c of l.friends){const left=c.x-.75,right=c.x+.75;assert.ok(l.platforms.some(p=>p.top===c.y&&p.x-p.w/2<=left&&p.x+p.w/2>=right),l.id+' unsupported cage '+c.x);assert.ok(!l.platforms.some(p=>p.top>c.y&&p.top-.42<c.y+1.5&&p.x+p.w/2>left&&p.x-p.w/2<right),l.id+' overlapping cage '+c.x);}}});
