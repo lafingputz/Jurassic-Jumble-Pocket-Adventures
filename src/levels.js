@@ -201,7 +201,7 @@ export const levels=[
     ],
     "checkpoints": [
       {
-        "x": 21.5,
+        "x": 26,
         "y": 0
       },
       {

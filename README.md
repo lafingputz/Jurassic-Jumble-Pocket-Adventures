@@ -2,9 +2,9 @@
 
 A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Three.js and a custom JavaScript game engine.
 
-**Version 0.6.1 — Data-driven level loading**
+**Version 0.6.1.1 — Checkpoint visibility and Pages maintenance**
 
-[Play on GitHub Pages](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/) (once Pages is enabled)
+[Play on GitHub Pages](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/)
 
 [Legacy Netlify build](https://jurassic-jumble-pocket-adventures.netlify.app)
 
@@ -15,7 +15,7 @@ A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Thre
 - Touch: hold either side of the movement rocker and slide across without lifting to reverse; center or release to stop. Jump and bite remain separate multitouch buttons. Landscape recommended.
 - Restart button: reset player, hearts, enemies, gems, breakables, eggs and dinosaur rescues.
 - Approach three eggs to recover them. Bite two wooden cages to rescue friends. All eggs and friends are the main objectives; 36 amber gems are optional for 100% completion. Objectives persist through defeat and falls. Touch the exit at the far right after completing the main objectives; the results screen offers replay or continued exploration. Persistent save and the overworld are not implemented yet.
-- Contact with a beetle costs a heart. Two automatic ground checkpoints activate at x=21.5 and x=30.8. At zero hearts, return to the latest checkpoint (or start) with full health, retaining collectibles, defeated enemies and rescues. Falling returns to the latest checkpoint without costing a heart; restart clears checkpoints.
+- Contact with a beetle costs a heart. In Fernleaf Trail, two automatic ground checkpoints activate at x=26 and x=30.8. Mossy Crossing has one at x=22. At zero hearts, return to the latest checkpoint (or start) with full health, retaining collectibles, defeated enemies and rescues. Falling returns to the latest checkpoint without costing a heart; restart clears checkpoints.
 
 ## Test courses
 - [1-1 Fernleaf Trail](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-1): original course, 36 amber, 3 eggs, 2 friends, 2 checkpoints.
@@ -42,6 +42,8 @@ WebGL 2 is required.
 - v0.5.0: 33/33 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, 60 FPS. Eggs, rescues, completion and regression accepted.
 - v0.6.0: 34/34 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome. FPS not recorded; performance smooth. Level exits and checkpoints accepted.
 - v0.6.1: shared level configuration for physics, collectibles, enemy and breakable spawns, checkpoint/exit positions and reward bounds. Two test courses; mobile acceptance pending.
+
+- v0.6.1.1: moved Fernleaf Trail's first checkpoint from x=21.5 to x=26, clear of the overhead platform; updated Pages actions to Node.js 24-compatible releases while retaining Node.js 22 for the game build. GitHub Pages migration verified by player; full mobile acceptance pending.
 
 ## Progression roadmap
 - v0.6.1: data-driven level loading.
