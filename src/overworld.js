@@ -11,11 +11,11 @@ export function startOverworld(version){
   root.querySelector('#world-title').textContent='World '+world.id+' · '+world.name;
   const board=root.querySelector('#map-board'),play=root.querySelector('#play-level');
   const buttons=new Map(),note=root.querySelector('#map-note');
-  let storageOK=saveProgress(storage,progress);
+  let storageOK=Boolean(storage);
   function refresh(){
     root.querySelector('#map-art').src=nodeStatus(progress,'1-2')==='locked'?lockedArt:mapArt;
     const count=completionCount(progress);
-    note.textContent=count+' / '+world.nodes.length+' levels complete. '+(storageOK?'Progress kept in this tab.':'Session storage unavailable; unlocks cannot be retained.');
+    note.textContent=count+' / '+world.nodes.length+' levels complete. '+(storageOK?(storage.mode==='local'?'Saved on this browser.':'Saved in this tab only.'):'Storage unavailable; unlocks cannot be retained.');
     for(const [id,b] of buttons){
       const state=nodeStatus(progress,id),l=getLevel(id),rec=progress.records[id];
       b.dataset.state=state;
@@ -52,10 +52,11 @@ export function startOverworld(version){
     board.append(button);buttons.set(node.levelId,button);
   }
   root.querySelector('#reset-adventure').addEventListener('click',()=>{
-    if(!confirm('Reset adventure progress in this tab? All completion records and unlocks will be cleared.'))return;
+    if(!confirm('Reset saved adventure progress? All completion records and unlocks will be cleared.'))return;
     const empty=cleanProgress(null);
     if(!saveProgress(storage,empty)){storageOK=false;note.textContent='Unable to reset stored progress. Check browser storage settings.';return;}
     progress=empty;selected=world.nodes[0];storageOK=true;refresh();
   });
+  window.addEventListener('storage',e=>{if(storage?.mode==='local'&&(!e.key||e.key==='jj-pocket-adventures:progress:v1')){progress=loadProgress(storage);refresh();}});
   refresh();
 }

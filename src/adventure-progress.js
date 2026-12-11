@@ -1,6 +1,7 @@
 import {levels,levelTotals} from './levels.js';
 import {world} from './map-logic.js';
-export const progressKey='jj-pocket-adventures:session-progress:v1';
+export const progressKey='jj-pocket-adventures:progress:v1';
+export const legacyProgressKey='jj-pocket-adventures:session-progress:v1';
 export function cleanProgress(raw){
   const records={};
   for(const node of world.nodes){
@@ -34,5 +35,27 @@ export function saveProgress(storage,progress){
   try{storage.setItem(progressKey,JSON.stringify(cleanProgress(progress)));return true;}
   catch{return false;}
 }
-export function browserProgressStorage(){try{return globalThis.sessionStorage;}catch{return null;}}
+// Probe writes as well as reads. Import the legacy tab save only if no new save exists.
+export function chooseProgressStorage(local,session){
+  let legacy=null;
+  try{legacy=session?.getItem(legacyProgressKey)||null;}catch{}
+  function usable(storage,mode){
+    try{
+      const existing=storage.getItem(progressKey);
+      const raw=existing??legacy;
+      let p=cleanProgress(null);
+      try{p=cleanProgress(JSON.parse(raw||'null'));}catch{}
+      storage.setItem(progressKey,JSON.stringify(p));
+      if(mode==='local'){try{session?.removeItem(legacyProgressKey);}catch{}}
+      return {mode,getItem:k=>storage.getItem(k),setItem:(k,v)=>storage.setItem(k,v)};
+    }catch{return null;}
+  }
+  return usable(local,'local')||usable(session,'session');
+}
+export function browserProgressStorage(){
+  let local=null,session=null;
+  try{local=globalThis.localStorage;}catch{}
+  try{session=globalThis.sessionStorage;}catch{}
+  return chooseProgressStorage(local,session);
+}
 export function completionCount(progress){return world.nodes.filter(n=>nodeStatus(progress,n.levelId)==='completed').length;}

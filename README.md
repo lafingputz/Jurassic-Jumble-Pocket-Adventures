@@ -2,7 +2,7 @@
 
 A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Three.js and a custom JavaScript game engine.
 
-**Version 0.6.3 — Level unlocking and completion records**
+**Version 0.7.0 — Title, pause, audio and persistent browser saves**
 
 [Play on GitHub Pages](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/)
 
@@ -13,20 +13,21 @@ A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Thre
 - Space, W or Up: jump.
 - F or X: bite attack (grounded only).
 - Touch: hold either side of the movement rocker and slide across without lifting to reverse; center or release to stop. Jump and bite remain separate multitouch buttons. Landscape recommended.
+- Pause button or Escape: pause/resume, restart or return to map. Switching to another app/tab pauses active gameplay. Music and sound effects are separately toggled from title and pause screens; Web Audio starts after a user gesture. Original synthesized placeholder audio requires no downloads.
 - Restart button: reset player, hearts, enemies, gems, breakables, eggs and dinosaur rescues.
-- Approach three eggs to recover them. Bite two wooden cages to rescue friends. All eggs and friends are the main objectives; 36 amber gems are optional for 100% completion. Objectives persist through defeat and falls. Touch the exit at the far right after completing the main objectives; the results screen offers replay or continued exploration. The world map is the default entry screen. Use Map during a run (confirmation required, current run resets) or World map on the results screen. Completing a level at its exit records completion and best amber for the current browser tab; the next trail unlocks. Full persistent save management is deferred.
+- Approach three eggs to recover them. Bite two wooden cages to rescue friends. All eggs and friends are the main objectives; 36 amber gems are optional for 100% completion. Objectives persist through defeat and falls. Touch the exit at the far right after completing the main objectives; the results screen offers replay or continued exploration. The title screen is the default entry screen; Start/Continue adventure opens the map. Use Map during a run (confirmation required, current run resets) or World map on the results screen. Completing a level at its exit automatically saves completed levels, unlocks and best amber using localStorage; the next trail unlocks. Existing session records migrate when no permanent save exists. A session-only fallback is used if permanent storage is blocked. Clearing site data or switching devices/browsers loses local access to the save; no cloud sync or mid-level save.
 - Contact with a beetle costs a heart. In Fernleaf Trail, two automatic ground checkpoints activate at x=26 and x=31.5. Mossy Crossing has one at x=22. At zero hearts, return to the latest checkpoint (or start) with full health, retaining collectibles, defeated enemies and rescues. Falling returns to the latest checkpoint without costing a heart; restart clears checkpoints.
 
 ## Test courses
 - [1-1 Fernleaf Trail](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-1): original course, 36 amber, 3 eggs, 2 friends, 2 checkpoints.
 - [1-2 Mossy Crossing](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-2): alternate course, 21 amber, 2 eggs, 1 friend, 1 checkpoint.
-- The default URL and unknown level query show the 2D overworld. Level 1-1 starts available, and 1-2 unlocks after completing 1-1 at its exit. Locked direct URLs redirect to the map. Returning to the map highlights the course you left. Replays start fresh without erasing best completed runs. Records survive refresh/navigation in the same browser tab using sessionStorage, but are not permanent saves. Reset adventure clears the tab's records and unlocks after confirmation.
+- The default URL shows the title; ?map=1 and unknown level queries show the 2D overworld. Level 1-1 starts available, and 1-2 unlocks after completing 1-1 at its exit. Locked direct URLs redirect to the map. Returning to the map highlights the course you left. Replays start fresh without erasing best completed runs. Records survive navigation, reload and ordinary browser closure when localStorage is available. Reset adventure clears saved records and unlocks after confirmation.
 
 ## Development
 Node.js 22 recommended. Run `npm install`, `npm test`, `npm run dev`, or `npm run build`. GitHub Actions tests and builds the main branch, then deploys dist to GitHub Pages using the repository subpath as Vite's base. In repository Settings > Pages, select GitHub Actions as the publishing source, then run the existing Test, build and deploy to GitHub Pages workflow if needed. No package lock is currently committed, so CI uses npm install rather than npm ci. The Netlify configuration is retained for the legacy fallback; stop its automatic builds in Netlify to conserve credits.
 
 ## Prototype scope
-Procedural placeholder dinosaur, scenery, one-way platforms, camera follow, basic physics, 36 amber gems (12 placed, 18 from breakables, 6 from enemies), a grounded bite attack, six non-solid destructibles, bouncing/magnetic amber rewards, debris, version/FPS display and touch/keyboard input. Two ground beetles patrol and approach nearby players, with one-hit defeats, a three-heart HUD, knockback and temporary invulnerability. Three recoverable eggs, two bite-open rescue cages, celebration animations and objective counters. Aerial attacks, combos, level transitions, save data, gamepad and final artwork are not implemented yet.
+Procedural placeholder dinosaur, scenery, one-way platforms, camera follow, basic physics, 36 amber gems (12 placed, 18 from breakables, 6 from enemies), a grounded bite attack, six non-solid destructibles, bouncing/magnetic amber rewards, debris, version/FPS display and touch/keyboard input. Two ground beetles patrol and approach nearby players, with one-hit defeats, a three-heart HUD, knockback and temporary invulnerability. Three recoverable eggs, two bite-open rescue cages, celebration animations and objective counters. Aerial attacks, combos, gamepad, cloud saves and final artwork are not implemented yet.
 
 WebGL 2 is required.
 
@@ -49,7 +50,9 @@ WebGL 2 is required.
 
 - v0.6.2: illustrated SVG Fernleaf Valley overworld, two selectable course nodes, data-driven objective previews, map-to-level navigation and return-to-map controls. Both trails intentionally open for testing. 33/33 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome; FPS not recorded, performance smooth; both levels, checkpoints, navigation and deployment accepted. v0.6.1.2 CI verified 35/35 PASS and successful Pages deployment; user submitted 10/10 maintenance checks using the earlier v0.6.1.1 checklist (second checkpoint position/version not separately confirmed).
 
-- v0.6.3: sequential level unlocking, locked route artwork, guarded direct level links, per-level best completed amber and 100% markers, sessionStorage completion records and confirmed adventure reset. Mobile acceptance pending.
+- v0.6.3: sequential level unlocking, locked route artwork, guarded direct level links, per-level best completed amber and 100% markers, sessionStorage completion records and confirmed adventure reset. 37/37 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, 60 FPS; no issues.
+
+- v0.7.0: title screen, pause menu, automatic browser-local progress and audio settings, session migration/fallback, synthesized music and gameplay sound effects. Mobile acceptance pending.
 
 ## Progression roadmap
 - v0.6.1: data-driven level loading.

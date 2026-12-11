@@ -1,11 +1,14 @@
 import './style.css';
 import {levelFromSearch,mapHref} from './map-logic.js';
-import {browserProgressStorage,loadProgress,nodeStatus} from './adventure-progress.js';
+import {browserProgressStorage,loadProgress,nodeStatus,completionCount} from './adventure-progress.js';
+import {initAudio} from './audio.js';
+import titleArt from './fernleaf-map.svg';
 import pkg from '../package.json';
-const level=levelFromSearch(location.search);
-// A restored history page may contain an obsolete unlock state.
+const params=new URLSearchParams(location.search),level=levelFromSearch(location.search);
+const storage=browserProgressStorage(),progress=loadProgress(storage);
+initAudio();
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
-if(level&&nodeStatus(loadProgress(browserProgressStorage()),level.id)==='locked'){
+if(level&&nodeStatus(progress,level.id)==='locked'){
   location.replace(mapHref(location.pathname,level.id));
 }else if(level){
   document.querySelector('#game').hidden=false;
@@ -13,9 +16,17 @@ if(level&&nodeStatus(loadProgress(browserProgressStorage()),level.id)==='locked'
     console.error(e);const error=document.querySelector('#error');
     error.hidden=false;error.textContent='Unable to load the game. Reload the page. '+(e?.message||e);
   });
-}else{
+}else if(params.has('map')||params.has('selected')||params.has('level')){
   document.querySelector('#overworld').hidden=false;
   import('./overworld.js').then(m=>m.startOverworld(pkg.version)).catch(e=>{
     console.error(e);document.querySelector('#map-message').textContent='Unable to load the map. Reload the page.';
   });
+}else{
+  const root=document.querySelector('#title-screen');root.hidden=false;
+  root.style.backgroundImage='linear-gradient(#142b2455,#142b24d9),url("'+titleArt+'")';
+  root.querySelector('#title-version').textContent='v'+pkg.version;
+  const count=completionCount(progress);
+  root.querySelector('#start-adventure').textContent=count?'Continue adventure ▶':'Start adventure ▶';
+  root.querySelector('#title-save-note').textContent=storage?.mode==='local'?'Adventure progress saves automatically on this browser.':storage?.mode==='session'?'Permanent storage unavailable; progress lasts for this tab.':'Browser storage unavailable; progress cannot be retained.';
+  root.querySelector('#start-adventure').addEventListener('click',()=>location.assign('?map=1'));
 }

@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {chooseProgressStorage,progressKey,legacyProgressKey,loadProgress,saveProgress,recordCompletion,cleanProgress,nodeStatus} from '../src/adventure-progress.js';
+import {cleanAudio,loadAudio,saveAudio} from '../src/audio-settings.js';
+const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};};
+const completed=recordCompletion(cleanProgress(null),'1-1',{complete:true,eggs:3,friends:2,amber:17});
+test('local progress persists in a new session',()=>{const l=storage();const s=chooseProgressStorage(l,storage());assert.equal(s.mode,'local');assert.equal(saveProgress(s,completed),true);assert.deepEqual(loadProgress(chooseProgressStorage(l,storage())),completed);});
+test('legacy session progress migrates without overwriting existing local save',()=>{const l=storage(),s=storage();s.setItem(legacyProgressKey,JSON.stringify(completed));assert.deepEqual(loadProgress(chooseProgressStorage(l,s)),completed);assert.equal(s.getItem(legacyProgressKey),null);saveProgress(l,cleanProgress(null));s.setItem(legacyProgressKey,JSON.stringify(completed));assert.equal(nodeStatus(loadProgress(chooseProgressStorage(l,s)),'1-2'),'locked');});
+test('blocked permanent storage falls back to session',()=>{const l={getItem:()=>null,setItem:()=>{throw Error('blocked');}},s=storage();const a=chooseProgressStorage(l,s);assert.equal(a.mode,'session');saveProgress(a,completed);assert.deepEqual(loadProgress(chooseProgressStorage(l,s)),completed);assert.equal(chooseProgressStorage(l,null),null);});
+test('reset remains empty across new browser sessions',()=>{const l=storage(),s=storage();saveProgress(chooseProgressStorage(l,s),completed);saveProgress(chooseProgressStorage(l,s),cleanProgress(null));assert.equal(nodeStatus(loadProgress(chooseProgressStorage(l,storage())),'1-2'),'locked');});
+test('audio preferences are independent and default on',()=>{const s=storage();assert.deepEqual(loadAudio(s),{music:true,sfx:true});assert.equal(saveAudio(s,{music:false,sfx:true}),true);assert.deepEqual(loadAudio(s),{music:false,sfx:true});assert.deepEqual(cleanAudio({music:'bad',sfx:false}),{music:true,sfx:false});assert.equal(saveAudio(null,{}),false);});

@@ -15,6 +15,7 @@ import {mapHref,world} from './map-logic.js';
 import {browserProgressStorage,loadProgress,saveProgress,recordCompletion,nodeStatus,completionCount} from './adventure-progress.js';
 import {createBreakables} from './breakables.js';
 import {newPlayer,step} from './physics.js';
+import {sound,pauseMusic} from './audio.js';
 import pkg from '../package.json';
 const game=document.querySelector('#game'), error=document.querySelector('#error');
 function fail(e){error.hidden=false;error.textContent='Unable to run the game. WebGL 2 is required. Try another browser or enable hardware acceleration.\n'+(e?.message||e);}
@@ -43,6 +44,15 @@ function start(){
   const checkpointLabel=document.querySelector('#checkpoint'),resultsPanel=document.querySelector('#results-panel');
   const resultStats=document.querySelector('#result-stats'),resultTitle=document.querySelector('#result-title');
   let paused=false;
+  const pausePanel=document.querySelector('#pause-panel');
+  function openPause(){if(paused)return;paused=true;input.setEnabled(false);jump=attack=false;acc=0;pauseMusic(true);pausePanel.hidden=false;document.querySelector('#resume-level').focus();}
+  function resumePause(){if(pausePanel.hidden)return;pausePanel.hidden=true;input.setEnabled(true);jump=attack=false;acc=0;paused=false;pauseMusic(false);document.activeElement?.blur();}
+  document.querySelector('#pause-level').addEventListener('click',openPause);
+  document.querySelector('#resume-level').addEventListener('click',resumePause);
+  document.querySelector('#pause-restart').addEventListener('click',()=>{if(confirm('Restart this level? Your best completed records will stay saved.'))reset();});
+  document.querySelector('#pause-map').addEventListener('click',()=>{if(confirm('Return to world map? Your current level run will reset.'))returnToMap();});
+  window.addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat){if(!pausePanel.hidden)resumePause();else if(!paused)openPause();}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)openPause();});
   const health=newHealth(),healthLabel=document.querySelector('#health'),notice=document.querySelector('#notice');
   let noticeTime=0;
   const breakables=createBreakables(scene,collect,enemyRewardTotal,level);
@@ -50,6 +60,7 @@ function start(){
   const objectives=createObjectives(scene,objectiveEvent,level);
   const eggLabel=document.querySelector('#eggs'),friendLabel=document.querySelector('#friends');
   const bite=createBite(p=>{
+    sound('bite');
     const target=nearestTarget([...breakables.targets,...enemies.targets,...objectives.targets],p);
     if(!target)return;
     if(enemies.targets.includes(target))enemies.hit(target);else if(objectives.targets.includes(target))objectives.hit(target);else breakables.hitTarget(target);
@@ -80,11 +91,11 @@ function start(){
     else if(count===total)hint.textContent='All amber collected! Find the remaining eggs and friends.';
   }
   function objectiveEvent(kind){
-    showObjectives();
+    sound(kind);showObjectives();
     const o=objectives.progress();
     message(o.complete?'All eggs and friends rescued!':kind==='egg'?'Egg recovered!':'Friend rescued!');
   }
-  function collect(){count++;gemLabel.textContent='◆ '+count+' / '+total;showObjectives();}
+  function collect(){sound('amber');count++;gemLabel.textContent='◆ '+count+' / '+total;showObjectives();}
   function showCheckpoint(){checkpointLabel.textContent=progress.checkpoint<0?'⚑ Start':'⚑ '+(progress.checkpoint+1)+'/'+level.checkpoints.length;markers.update(progress.checkpoint,objectives.progress().complete);}
   function finishLevel(){
     const s=completionSummary(objectives.progress(),count,total);
@@ -93,41 +104,43 @@ function start(){
     const saved=saveProgress(storage,after);
     const unlocked=world.nodes.find(n=>nodeStatus(before,n.levelId)==='locked'&&nodeStatus(after,n.levelId)!=='locked');
     document.querySelector('#result-unlock').textContent=!saved?'Browser storage unavailable. Completion could not be retained on the map.':unlocked?getLevel(unlocked.levelId).name+' unlocked!':completionCount(after)===world.nodes.length?'All trails completed!':'Completion record updated.';
-    paused=true;input.clear();bite.reset();jump=attack=false;acc=0;p.vx=0;
+    paused=true;input.setEnabled(false);bite.reset();jump=attack=false;acc=0;p.vx=0;pauseMusic(true);sound('complete');
     resultTitle.textContent=s.perfect?'100% Complete!':'Level Complete!';
     resultStats.textContent='🥚 Eggs: '+s.eggs+' / '+objectives.eggTotal+'  ·  🦕 Friends: '+s.friends+' / '+objectives.friendTotal+'  ·  ◆ Amber: '+s.amber+' / '+s.total;
     resultsPanel.hidden=false;document.querySelector('#explore').focus();
   }
-  document.querySelector('#explore').addEventListener('click',()=>{input.clear();jump=attack=false;acc=0;paused=false;resultsPanel.hidden=true;hint.textContent=count===total?'100% complete! Exit again or replay.':'Level complete! Explore for remaining amber.';});
+  document.querySelector('#explore').addEventListener('click',()=>{input.setEnabled(true);jump=attack=false;acc=0;paused=false;pauseMusic(false);resultsPanel.hidden=true;document.activeElement?.blur();hint.textContent=count===total?'100% complete! Exit again or replay.':'Level complete! Explore for remaining amber.';});
   document.querySelector('#replay').addEventListener('click',reset);
   showObjectives();showCheckpoint();
   gemLabel.textContent='◆ 0 / '+total;
-  function reset(){paused=false;resultsPanel.hidden=true;Object.assign(progress,newProgress());Object.assign(p,newPlayer(level));input.clear();dino.reset();dust.clear();breakables.reset();enemies.reset();objectives.reset();bite.reset();Object.assign(health,newHealth());showHealth();notice.hidden=true;noticeTime=0;dino.root.visible=true;jump=false;attack=false;acc=0;count=0;camX=p.x+1.5;camY=Math.max(1.5,p.y+1.2);for(const g of gems){g.collected=false;g.mesh.visible=true;}gemLabel.textContent='◆ 0 / '+total;hint.innerHTML=originalHint;showObjectives();showCheckpoint();}
+  function reset(){paused=false;pausePanel.hidden=true;input.setEnabled(true);pauseMusic(false);document.activeElement?.blur();resultsPanel.hidden=true;Object.assign(progress,newProgress());Object.assign(p,newPlayer(level));input.clear();dino.reset();dust.clear();breakables.reset();enemies.reset();objectives.reset();bite.reset();Object.assign(health,newHealth());showHealth();notice.hidden=true;noticeTime=0;dino.root.visible=true;jump=false;attack=false;acc=0;count=0;camX=p.x+1.5;camY=Math.max(1.5,p.y+1.2);for(const g of gems){g.collected=false;g.mesh.visible=true;}gemLabel.textContent='◆ 0 / '+total;hint.innerHTML=originalHint;showObjectives();showCheckpoint();}
   document.querySelector('#reset').addEventListener('click',reset);
   function resize(){const w=Math.max(1,game.clientWidth),h=Math.max(1,game.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   window.addEventListener('resize',resize);resize();
   let last=performance.now(),acc=0,elapsed=0,frames=0,fpsTime=0,jump=false,attack=false;const fixed=1/120;
   function frame(now){
-    requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;elapsed+=dt;acc+=dt;frames++;fpsTime+=dt;
+    requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;frames++;fpsTime+=dt;
     if(fpsTime>=.5){fps.textContent=Math.round(frames/fpsTime)+' FPS';frames=0;fpsTime=0;}
     if(paused){acc=0;return;}
+    elapsed+=dt;acc+=dt;
     jump=input.takeJump()||jump;attack=input.takeAttack()||attack;
     while(acc>=fixed){
       const wasGrounded=p.grounded,oldVy=p.vy;
       tickHealth(health,fixed);
       const fell=step(p,input.axis(),jump,fixed,health.knockback>0,level);jump=false;acc-=fixed;
       if(fell){moveToCheckpoint();health.knockback=0;health.invulnerable=Math.max(health.invulnerable,1.2);message('Back to safety!');}
+      else if(p.vy>oldVy+4&&!p.grounded){sound('jump');}
       else if(!wasGrounded&&p.grounded&&oldVy < -2){dino.land(-oldVy);dust.land(p.x,p.y,-oldVy);}
       enemies.update(p,fixed);
       bite.update(p,attack&&health.knockback===0,fixed);attack=false;
       const contact=enemies.contact(p);
       if(contact&&takeDamage(health,p,contact)){
-        bite.reset();showHealth();
+        sound('damage');bite.reset();showHealth();
         if(health.hearts===0)respawnAfterDefeat();else message('Ouch!');
       }
       breakables.update(p,fixed,elapsed);objectives.update(p,fixed,elapsed);
       const nextCheckpoint=checkpointAt(p,progress,level);
-      if(nextCheckpoint>=0){progress.checkpoint=nextCheckpoint;showCheckpoint();message('Checkpoint reached!');}
+      if(nextCheckpoint>=0){progress.checkpoint=nextCheckpoint;sound('checkpoint');showCheckpoint();message('Checkpoint reached!');}
     }
     dino.animate(p,elapsed,dt,bite.time);dust.update(dt);
     dino.root.visible=health.invulnerable<=0||Math.floor(health.invulnerable*14)%2===0;
