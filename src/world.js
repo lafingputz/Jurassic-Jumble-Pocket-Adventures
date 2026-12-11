@@ -1,6 +1,7 @@
 import * as T from 'three';
-import {platforms} from './physics.js';
-export function createWorld(scene){
+import {defaultLevel} from './levels.js';
+export function createWorld(scene,level=defaultLevel){
+  const platforms=level.platforms;
   const mat=c=>new T.MeshStandardMaterial({color:c,roughness:1});
   const grass=mat(0x7ebc4c),soil=mat(0xa77a49),rock=mat(0x71847c),bark=mat(0x79513c),leaf=mat(0x3d9056),leaf2=mat(0x65ad62);
   function mesh(g,m,x,y,z,shadow=false){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o;}
@@ -19,7 +20,7 @@ export function createWorld(scene){
     mesh(new T.BoxGeometry(p.w,soilHeight,3.5),soil,p.x,p.top-cap-soilHeight/2,0,true);
     mesh(new T.BoxGeometry(p.w,cap,3.6),grass,p.x,p.top-cap/2,0,true);
   }
-  let seed=42;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+  let seed=level.seed;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
   const ico=new T.IcosahedronGeometry(1,0),cone=new T.ConeGeometry(1,1,7);
   for(let i=0;i<27;i++){const x=-19+i*3.2+(rand()-.5)*1.4,z=-4-rand()*5,h=2.5+rand()*2;
     const trunk=mesh(new T.CylinderGeometry(.12,.25,h,7),bark,x,h/2-.25,z);trunk.rotation.z=(rand()-.5)*.12;
@@ -29,6 +30,6 @@ export function createWorld(scene){
   for(let i=0;i<18;i++){const h=7+rand()*8;const o=mesh(cone,far,-28+i*5,h/2-2,-17-rand()*8);o.scale.set(5+rand()*4,h,4);}
   for(let i=0;i<24;i++){const x=-8+i*2.1;const o=mesh(ico,rock,x,.12,-1.2);o.scale.set(.25+rand()*.45,.2+rand()*.25,.3);}
   const gems=[];const gemMaterial=new T.MeshStandardMaterial({color:0xffbd28,emissive:0x8d4200,emissiveIntensity:.24,roughness:.35,metalness:.15});
-  for(const [x,y] of [[-3,0],[-1,0],[1,0],[5,1.55],[10,2.7],[15,1.55],[18,0],[23,1.6],[29,1.1],[38,1.6],[42,0],[45,0]]){const o=mesh(new T.OctahedronGeometry(.32),gemMaterial,x,y+.66,0);gems.push({mesh:o,x,y:y+.66,collected:false});}
+  for(const [x,y] of level.gems){const o=mesh(new T.OctahedronGeometry(.32),gemMaterial,x,y+.66,0);gems.push({mesh:o,x,y:y+.66,collected:false});}
   return gems;
 }

@@ -1,6 +1,8 @@
 import * as T from 'three';
-import {eggSpecs,friendSpecs,eggInReach,objectiveProgress,freeFriend} from './objective-logic.js';
-export function createObjectives(scene,onEvent){
+import {eggInReach,objectiveProgress,freeFriend} from './objective-logic.js';
+import {defaultLevel} from './levels.js';
+export function createObjectives(scene,onEvent,level=defaultLevel){
+  const eggSpecs=level.eggs,friendSpecs=level.friends;
   const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.85});
   const shell=mat(0xffedc8),spot=mat(0xad805b),wood=mat(0x986037),trim=mat(0x6e462d),white=mat(0xfff9df),black=mat(0x20252a),horn=mat(0xe8d2a6);
   const sphere=new T.SphereGeometry(1,12,10),box=new T.BoxGeometry(1,1,1),cone=new T.ConeGeometry(1,1,8);

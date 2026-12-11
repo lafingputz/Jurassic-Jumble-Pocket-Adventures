@@ -1,5 +1,6 @@
-export const eggSpecs=[{x:5,y:1.55},{x:10,y:2.7},{x:38,y:1.6}];
-export const friendSpecs=[{x:11,y:0,color:0x78bfe0},{x:44,y:0,color:0xe7a24b}];
+import {defaultLevel} from './levels.js';
+export const eggSpecs=defaultLevel.eggs;
+export const friendSpecs=defaultLevel.friends;
 export function eggInReach(e,p){
   return !e.collected&&Math.abs(p.x-e.x)<.78&&Math.abs(p.y-e.y)<.70;
 }

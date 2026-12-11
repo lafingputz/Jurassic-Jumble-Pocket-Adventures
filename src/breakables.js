@@ -1,6 +1,8 @@
 import * as T from 'three';
-import {objectSpecs,rewardTotal,nearestTarget} from './combat.js';
-export function createBreakables(scene,onCollect,extraRewards=0){
+import {nearestTarget} from './combat.js';
+import {defaultLevel,countRewards,rewardLane} from './levels.js';
+export function createBreakables(scene,onCollect,extraRewards=0,level=defaultLevel){
+  const objectSpecs=level.breakables,rewardTotal=countRewards(objectSpecs);
   const wood=new T.MeshStandardMaterial({color:0xaf713f,roughness:1});
   const trim=new T.MeshStandardMaterial({color:0x704324,roughness:1});
   const clay=new T.MeshStandardMaterial({color:0xc46e48,roughness:.85});
@@ -58,7 +60,7 @@ export function createBreakables(scene,onCollect,extraRewards=0){
       const g=rewards[nextReward++];if(!g)throw Error('Amber pool exhausted');
       g.active=true;g.x=g.homeX=o.x+(i-(o.reward-1)/2)*.12;g.y=o.y+.72;g.age=0;
       g.vx=(i-(o.reward-1)/2)*1.9+(Math.random()-.5)*.35;g.vy=3.3+Math.random()*1.3;
-      g.settled=false;g.minX=o.x<27?-8:29.8;g.maxX=o.x<27?26.7:46;
+      g.settled=false;const lane=rewardLane(level,o.x);g.minX=lane.minX;g.maxX=lane.maxX;
       g.mesh.position.set(g.x,g.y,0);g.mesh.visible=true;
     }
   }

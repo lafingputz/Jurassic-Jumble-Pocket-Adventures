@@ -2,7 +2,7 @@
 
 A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Three.js and a custom JavaScript game engine.
 
-**Version 0.6.0 — Level exits and checkpoints**
+**Version 0.6.1 — Data-driven level loading**
 
 [Play on Netlify](https://jurassic-jumble-pocket-adventures.netlify.app)
 
@@ -14,6 +14,11 @@ A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Thre
 - Restart button: reset player, hearts, enemies, gems, breakables, eggs and dinosaur rescues.
 - Approach three eggs to recover them. Bite two wooden cages to rescue friends. All eggs and friends are the main objectives; 36 amber gems are optional for 100% completion. Objectives persist through defeat and falls. Touch the exit at the far right after completing the main objectives; the results screen offers replay or continued exploration. Persistent save and the overworld are not implemented yet.
 - Contact with a beetle costs a heart. Two automatic ground checkpoints activate at x=21.5 and x=30.8. At zero hearts, return to the latest checkpoint (or start) with full health, retaining collectibles, defeated enemies and rescues. Falling returns to the latest checkpoint without costing a heart; restart clears checkpoints.
+
+## Test courses
+- [1-1 Fernleaf Trail](https://jurassic-jumble-pocket-adventures.netlify.app/?level=1-1): original course, 36 amber, 3 eggs, 2 friends, 2 checkpoints.
+- [1-2 Mossy Crossing](https://jurassic-jumble-pocket-adventures.netlify.app/?level=1-2): alternate course, 21 amber, 2 eggs, 1 friend, 1 checkpoint.
+- The default or an unknown level query loads 1-1. Direct URLs load independent fresh runs; replay restarts the selected course. These temporary URLs will be replaced by the overworld's level selection workflow. No persistent save yet.
 
 ## Development
 Node.js 22 recommended. Run `npm install`, `npm test`, `npm run dev`, or `npm run build`. Netlify builds the main branch into dist using netlify.toml.
@@ -33,7 +38,8 @@ WebGL 2 is required.
 - v0.3.2: continuous horizontal touch rocker with 12% center dead zone, pointer capture and release/cancel cleanup. 16/16 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, 60 FPS. Rocker feels more natural; folded and unfolded layouts and hosting badge clearance accepted.
 - v0.4.0: 31/31 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome. FPS not recorded; performance smooth. Enemies, health and damage accepted.
 - v0.5.0: 33/33 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, 60 FPS. Eggs, rescues, completion and regression accepted.
-- v0.6.0: two sequential checkpoints, objective-gated exit, paused results screen with replay or continued exploration; no overworld yet. Mobile acceptance pending.
+- v0.6.0: 34/34 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome. FPS not recorded; performance smooth. Level exits and checkpoints accepted.
+- v0.6.1: shared level configuration for physics, collectibles, enemy and breakable spawns, checkpoint/exit positions and reward bounds. Two test courses; mobile acceptance pending.
 
 ## Progression roadmap
 - v0.6.1: data-driven level loading.

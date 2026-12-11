@@ -1,6 +1,7 @@
 import * as T from 'three';
-import {checkpointSpecs,exitSpec} from './level-progress.js';
-export function createLevelMarkers(scene){
+import {defaultLevel} from './levels.js';
+export function createLevelMarkers(scene,level=defaultLevel){
+  const checkpointSpecs=level.checkpoints,exitSpec=level.exit;
   const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.9});
   const wood=mat(0x91643f),stone=mat(0x819287),locked=mat(0xa9684a),ready=mat(0x79d56e),idle=mat(0xe0c57b);
   const box=new T.BoxGeometry(1,1,1),sphere=new T.SphereGeometry(1,12,8);

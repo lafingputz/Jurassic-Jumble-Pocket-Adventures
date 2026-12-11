@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {levels,defaultLevel,getLevel,levelTotals,rewardLane} from '../src/levels.js';
+import {newPlayer,step} from '../src/physics.js';
+import {newProgress,checkpointAt,spawnAtCheckpoint,updateExit} from '../src/level-progress.js';
+const second=getLevel('1-2');
+test('valid IDs select independent definitions; unknown ID falls back',()=>{assert.equal(getLevel('1-1'),defaultLevel);assert.notEqual(second,defaultLevel);assert.equal(getLevel('invalid'),defaultLevel);});
+test('level totals are calculated from definitions',()=>{assert.deepEqual(levelTotals(defaultLevel),{amber:36,eggs:3,friends:2});assert.deepEqual(levelTotals(second),{amber:21,eggs:2,friends:1});});
+test('spawn, collision bounds and fall reset use selected level',()=>{const p=newPlayer(second);assert.equal(p.x,-4);for(let i=0;i<300;i++)step(p,-1,false,1/120,false,second);assert.equal(p.x,-7);assert.equal(p.y,0);p.y=-9;assert.equal(step(p,0,false,1/120,false,second),true);assert.equal(p.x,-4);});
+test('level-specific checkpoint and exit positions',()=>{const s=newProgress();assert.deepEqual(spawnAtCheckpoint(s,second),second.spawn);assert.equal(checkpointAt({x:21.5,y:0,grounded:true},s,second),0);assert.equal(checkpointAt({x:30.8,y:0,grounded:true},s,second),-1);s.checkpoint=0;assert.deepEqual(spawnAtCheckpoint(s,second),second.checkpoints[0]);assert.equal(updateExit(s,{x:37,y:0,grounded:true},{complete:true},second),'complete');});
+test('reward lanes reflect each course',()=>{assert.equal(rewardLane(defaultLevel,25).maxX,26.7);assert.equal(rewardLane(second,10).maxX,17.7);assert.equal(rewardLane(second,29).minX,21.3);});
+test('all placed items and spawn markers are supported by platforms',()=>{for(const l of levels){for(const p of [l.spawn,l.exit,...l.checkpoints,...l.eggs,...l.friends,...l.breakables,...l.enemies,...l.gems.map(([x,y])=>({x,y}))])assert.ok(l.platforms.some(b=>Math.abs(b.x-p.x)<=b.w/2&&b.top===p.y),l.id+': '+JSON.stringify(p));}});

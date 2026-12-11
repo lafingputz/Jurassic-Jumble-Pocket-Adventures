@@ -9,7 +9,8 @@ import {createEnemies} from './enemies.js';
 import {createObjectives} from './objectives.js';
 import {createLevelMarkers} from './level-markers.js';
 import {newProgress,checkpointAt,spawnAtCheckpoint,updateExit,completionSummary} from './level-progress.js';
-import {enemyRewardTotal,newHealth,tickHealth,takeDamage} from './enemy-logic.js';
+import {newHealth,tickHealth,takeDamage} from './enemy-logic.js';
+import {getLevel,countRewards} from './levels.js';
 import {createBreakables} from './breakables.js';
 import {newPlayer,step} from './physics.js';
 import pkg from '../package.json';
@@ -17,6 +18,9 @@ const game=document.querySelector('#game'), error=document.querySelector('#error
 function fail(e){error.hidden=false;error.textContent='Unable to run the game. WebGL 2 is required. Try another browser or enable hardware acceleration.\n'+(e?.message||e);}
 try{start();}catch(e){console.error(e);fail(e);}
 function start(){
+  const level=getLevel(new URLSearchParams(location.search).get('level'));
+  const enemyRewardTotal=countRewards(level.enemies);
+  document.querySelector('#level-name').textContent=level.id+' · '+level.name;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   game.prepend(renderer.domElement);
@@ -25,20 +29,20 @@ function start(){
   const camera=new T.PerspectiveCamera(45,1,.1,100);
   scene.add(new T.HemisphereLight(0xfff6dd,0x526e60,2.1));
   const light=new T.DirectionalLight(0xffe8bc,2.2);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-13,right:13,top:12,bottom:-12,near:.5,far:45});light.shadow.bias=-.0005;scene.add(light,light.target);
-  const gems=createWorld(scene),dino=createDino(),dust=createDust(scene);scene.add(dino.root);
-  const input=createInput(),p=newPlayer();let count=0,camX=p.x+1.5,camY=1.5;
+  const gems=createWorld(scene,level),dino=createDino(),dust=createDust(scene);scene.add(dino.root);
+  const input=createInput(),p=newPlayer(level);let count=0,camX=p.x+1.5,camY=Math.max(1.5,p.y+1.2);
   const hint=document.querySelector('#hint'),gemLabel=document.querySelector('#gems'),fps=document.querySelector('#fps');
   document.querySelector('#version').textContent='v'+pkg.version;
   const originalHint=hint.innerHTML;
-  const progress=newProgress(),markers=createLevelMarkers(scene);
+  const progress=newProgress(),markers=createLevelMarkers(scene,level);
   const checkpointLabel=document.querySelector('#checkpoint'),resultsPanel=document.querySelector('#results-panel');
   const resultStats=document.querySelector('#result-stats'),resultTitle=document.querySelector('#result-title');
   let paused=false;
   const health=newHealth(),healthLabel=document.querySelector('#health'),notice=document.querySelector('#notice');
   let noticeTime=0;
-  const breakables=createBreakables(scene,collect,enemyRewardTotal);
-  const enemies=createEnemies(scene,e=>breakables.releaseRewards(e));
-  const objectives=createObjectives(scene,objectiveEvent);
+  const breakables=createBreakables(scene,collect,enemyRewardTotal,level);
+  const enemies=createEnemies(scene,e=>breakables.releaseRewards(e),level);
+  const objectives=createObjectives(scene,objectiveEvent,level);
   const eggLabel=document.querySelector('#eggs'),friendLabel=document.querySelector('#friends');
   const bite=createBite(p=>{
     const target=nearestTarget([...breakables.targets,...enemies.targets,...objectives.targets],p);
@@ -53,7 +57,7 @@ function start(){
   function message(text){notice.textContent=text;noticeTime=1.8;notice.hidden=false;}
   showHealth();
   function moveToCheckpoint(){
-    Object.assign(p,newPlayer(),spawnAtCheckpoint(progress));
+    Object.assign(p,newPlayer(level),spawnAtCheckpoint(progress,level));
     input.clear();dino.reset();dust.clear();bite.reset();jump=attack=false;
     camX=p.x+1.5;camY=Math.max(1.5,p.y+1.2);
   }
@@ -76,7 +80,7 @@ function start(){
     message(o.complete?'All eggs and friends rescued!':kind==='egg'?'Egg recovered!':'Friend rescued!');
   }
   function collect(){count++;gemLabel.textContent='◆ '+count+' / '+total;showObjectives();}
-  function showCheckpoint(){checkpointLabel.textContent=progress.checkpoint<0?'⚑ Start':'⚑ '+(progress.checkpoint+1)+'/2';markers.update(progress.checkpoint,objectives.progress().complete);}
+  function showCheckpoint(){checkpointLabel.textContent=progress.checkpoint<0?'⚑ Start':'⚑ '+(progress.checkpoint+1)+'/'+level.checkpoints.length;markers.update(progress.checkpoint,objectives.progress().complete);}
   function finishLevel(){
     const s=completionSummary(objectives.progress(),count,total);
     paused=true;input.clear();bite.reset();jump=attack=false;acc=0;p.vx=0;
@@ -88,7 +92,7 @@ function start(){
   document.querySelector('#replay').addEventListener('click',reset);
   showObjectives();showCheckpoint();
   gemLabel.textContent='◆ 0 / '+total;
-  function reset(){paused=false;resultsPanel.hidden=true;Object.assign(progress,newProgress());Object.assign(p,newPlayer());input.clear();dino.reset();dust.clear();breakables.reset();enemies.reset();objectives.reset();bite.reset();Object.assign(health,newHealth());showHealth();notice.hidden=true;noticeTime=0;dino.root.visible=true;jump=false;attack=false;acc=0;count=0;camX=p.x+1.5;camY=1.5;for(const g of gems){g.collected=false;g.mesh.visible=true;}gemLabel.textContent='◆ 0 / '+total;hint.innerHTML=originalHint;showObjectives();showCheckpoint();}
+  function reset(){paused=false;resultsPanel.hidden=true;Object.assign(progress,newProgress());Object.assign(p,newPlayer(level));input.clear();dino.reset();dust.clear();breakables.reset();enemies.reset();objectives.reset();bite.reset();Object.assign(health,newHealth());showHealth();notice.hidden=true;noticeTime=0;dino.root.visible=true;jump=false;attack=false;acc=0;count=0;camX=p.x+1.5;camY=Math.max(1.5,p.y+1.2);for(const g of gems){g.collected=false;g.mesh.visible=true;}gemLabel.textContent='◆ 0 / '+total;hint.innerHTML=originalHint;showObjectives();showCheckpoint();}
   document.querySelector('#reset').addEventListener('click',reset);
   function resize(){const w=Math.max(1,game.clientWidth),h=Math.max(1,game.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   window.addEventListener('resize',resize);resize();
@@ -101,7 +105,7 @@ function start(){
     while(acc>=fixed){
       const wasGrounded=p.grounded,oldVy=p.vy;
       tickHealth(health,fixed);
-      const fell=step(p,input.axis(),jump,fixed,health.knockback>0);jump=false;acc-=fixed;
+      const fell=step(p,input.axis(),jump,fixed,health.knockback>0,level);jump=false;acc-=fixed;
       if(fell){moveToCheckpoint();health.knockback=0;health.invulnerable=Math.max(health.invulnerable,1.2);message('Back to safety!');}
       else if(!wasGrounded&&p.grounded&&oldVy < -2){dino.land(-oldVy);dust.land(p.x,p.y,-oldVy);}
       enemies.update(p,fixed);
@@ -112,14 +116,14 @@ function start(){
         if(health.hearts===0)respawnAfterDefeat();else message('Ouch!');
       }
       breakables.update(p,fixed,elapsed);objectives.update(p,fixed,elapsed);
-      const nextCheckpoint=checkpointAt(p,progress);
+      const nextCheckpoint=checkpointAt(p,progress,level);
       if(nextCheckpoint>=0){progress.checkpoint=nextCheckpoint;showCheckpoint();message('Checkpoint reached!');}
     }
     dino.animate(p,elapsed,dt,bite.time);dust.update(dt);
     dino.root.visible=health.invulnerable<=0||Math.floor(health.invulnerable*14)%2===0;
     noticeTime=Math.max(0,noticeTime-dt);if(noticeTime===0)notice.hidden=true;
     for(const g of gems){if(g.collected)continue;g.mesh.rotation.y=elapsed*2.1;g.mesh.position.y=g.y+Math.sin(elapsed*3+g.x)*.11;if(Math.abs(p.x-g.x)<.72&&Math.abs(p.y+.7-g.mesh.position.y)<.8){g.collected=true;g.mesh.visible=false;collect();}}
-    const exit=updateExit(progress,p,objectives.progress());
+    const exit=updateExit(progress,p,objectives.progress(),level);
     if(exit==='locked')message('Recover every egg and rescue every friend first!');
     if(exit==='complete')finishLevel();
     camX+=(p.x+1.5-camX)*(1-Math.exp(-6*dt));camY+=(Math.max(1.5,p.y+1.2)-camY)*(1-Math.exp(-4*dt));

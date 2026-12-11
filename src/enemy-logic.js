@@ -1,8 +1,6 @@
-export const enemySpecs=[
-  {x:17,y:0,minX:15.5,maxX:19.2,facing:1,hp:1,reward:3},
-  {x:34,y:0,minX:32,maxX:36.8,facing:-1,hp:1,reward:3}
-];
-export const enemyRewardTotal=enemySpecs.reduce((n,e)=>n+e.reward,0);
+import {defaultLevel,countRewards} from './levels.js';
+export const enemySpecs=defaultLevel.enemies;
+export const enemyRewardTotal=countRewards(enemySpecs);
 export function moveEnemy(e,p,dt){
   const dx=p.x-e.x;
   const chasing=Math.abs(dx)<3.2&&Math.abs(p.y-e.y)<.9;

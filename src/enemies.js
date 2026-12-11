@@ -1,6 +1,8 @@
 import * as T from 'three';
-import {enemySpecs,moveEnemy,contactEnemy} from './enemy-logic.js';
-export function createEnemies(scene,onDefeat){
+import {moveEnemy,contactEnemy} from './enemy-logic.js';
+import {defaultLevel} from './levels.js';
+export function createEnemies(scene,onDefeat,level=defaultLevel){
+  const enemySpecs=level.enemies;
   const shell=new T.MeshStandardMaterial({color:0xa74830,roughness:.68});
   const stripe=new T.MeshStandardMaterial({color:0x6b382b,roughness:.85});
   const cream=new T.MeshStandardMaterial({color:0xffdf9c,roughness:.8});
@@ -27,14 +29,14 @@ export function createEnemies(scene,onDefeat){
       const m=new T.Mesh(legGeo,stripe);m.position.set(0,-.13,z*.10);m.rotation.x=-z*.57;m.castShadow=true;pivot.add(m);legs.push(pivot);
     }
     root.position.set(spec.x,spec.y,0);root.rotation.y=spec.facing===1?0:Math.PI;
-    return {...spec,spawn:spec.x,initialFacing:spec.facing,root,model,legs,death:0,phase:0};
+    return {...spec,maxHp:spec.hp,spawn:spec.x,initialFacing:spec.facing,root,model,legs,death:0,phase:0};
   });
   function hit(e){
     if(e.hp<=0)return;
     e.hp--;if(e.hp===0){e.death=.38;onDefeat(e);}
   }
   function reset(){
-    for(const e of enemies){e.hp=1;e.x=e.spawn;e.facing=e.initialFacing;e.death=e.phase=0;
+    for(const e of enemies){e.hp=e.maxHp;e.x=e.spawn;e.facing=e.initialFacing;e.death=e.phase=0;
       e.root.visible=true;e.root.position.set(e.x,e.y,0);e.root.rotation.y=e.facing===1?0:Math.PI;
       e.model.position.set(0,0,0);e.model.rotation.set(0,0,0);e.model.scale.setScalar(1);e.legs.forEach(l=>l.rotation.z=0);}
   }

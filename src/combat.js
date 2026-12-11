@@ -1,10 +1,7 @@
+import {defaultLevel,countRewards} from './levels.js';
 export const BITE_IMPACT=.14, BITE_DURATION=.44;
-export const objectSpecs=[
-  {type:'crate',x:3,y:0,hp:1,reward:3},{type:'pot',x:8,y:0,hp:1,reward:2},
-  {type:'rock',x:13,y:0,hp:2,reward:4},{type:'crate',x:20,y:0,hp:1,reward:3},
-  {type:'pot',x:25,y:0,hp:1,reward:2},{type:'rock',x:42,y:0,hp:2,reward:4}
-];
-export const rewardTotal=objectSpecs.reduce((n,o)=>n+o.reward,0);
+export const objectSpecs=defaultLevel.breakables;
+export const rewardTotal=countRewards(objectSpecs);
 export function nearestTarget(objects,p){
   let best=null,dist=Infinity;
   for(const o of objects){
