@@ -18,7 +18,9 @@ export function createDino(){
   const head=new T.Group();head.position.set(.59,1.38,0);body.add(head);
   ell(head,green,0,0,0,.49,.35,.31);
   ell(head,green,.34,-.09,0,.39,.22,.26);
-  ell(head,cream,.30,-.22,0,.32,.09,.23);
+  const jaw=new T.Group();jaw.position.set(.12,-.15,0);head.add(jaw);
+  ell(jaw,cream,.18,-.07,0,.32,.09,.23);
+  const mouth=ell(jaw,black,.20,-.008,0,.27,.035,.19);mouth.visible=false;
   const eyes=[];
   for(const z of [-.27,.27]){eyes.push(ell(head,white,.10,.09,z,.135,.15,.055),ell(head,black,.15,.09,z*1.12,.057,.083,.035));ell(head,black,.53,-.04,z*.68,.035,.026,.025);}
   const eyeScales=eyes.map(e=>e.scale.y);
@@ -36,8 +38,8 @@ export function createDino(){
   for(let i=0;i<4;i++)ell(body,dark,-.36+i*.19,1.19,0,.08,.13,.085);
   let stride=0,phase=0,landing=0;
   const damp=(from,to,rate,dt)=>T.MathUtils.lerp(from,to,1-Math.exp(-rate*dt));
-  function reset(){stride=0;phase=0;landing=0;breathe(0);body.scale.set(1,1,1);body.position.y=0;body.rotation.z=0;legs.forEach(l=>l.rotation.z=0);arms.forEach(a=>a.rotation.z=0);head.rotation.z=0;tail.rotation.set(0,0,0);}
-  return {root,reset,land(speed){landing=Math.min(1,Math.max(0,speed/8));},animate(p,t,dt){
+  function reset(){stride=0;phase=0;landing=0;breathe(0);body.scale.set(1,1,1);body.position.y=0;body.rotation.z=0;legs.forEach(l=>l.rotation.z=0);arms.forEach(a=>a.rotation.z=0);head.rotation.z=0;head.position.set(.59,1.38,0);jaw.rotation.z=0;mouth.visible=false;tail.rotation.set(0,0,0);}
+  return {root,reset,land(speed){landing=Math.min(1,Math.max(0,speed/8));},animate(p,t,dt,biteTime=null){
     root.position.set(p.x,p.y,0);
     // Face the input direction immediately, as in the accepted movement build.
     root.rotation.y=p.facing===1?0:Math.PI;
@@ -66,6 +68,14 @@ export function createDino(){
     tail.rotation.y=Math.sin(t*(3+moving*3))*(.07+moving*.13);
     tail.rotation.z=damp(tail.rotation.z,p.grounded?-.04*stride:-air*.12,10,dt);
     head.rotation.z=damp(head.rotation.z,p.grounded?Math.sin(t*3)*.025-Math.sin(phase)*stride*.035:-air*.07,12,dt);
+    // Local jaw hinge and head lunge; the actual damage event is in combat.js.
+    let open=0,lunge=0;
+    if(biteTime!==null){
+      open=biteTime<.09?biteTime/.09:biteTime<.14?1-(biteTime-.09)/.05:0;
+      lunge=biteTime<.14?biteTime/.14:Math.max(0,1-(biteTime-.14)/.22);
+    }
+    jaw.rotation.z=-.55*open;mouth.visible=open>.12;
+    head.position.x=.59+.30*lunge;
     const blinkPhase=t%4.3;
     const blink=blinkPhase<.16?1-.90*Math.sin(Math.PI*blinkPhase/.16):1;
     eyes.forEach((e,i)=>e.scale.y=eyeScales[i]*blink);

@@ -4,6 +4,8 @@ import {createInput} from './input.js';
 import {createDino} from './dino.js';
 import {createWorld} from './world.js';
 import {createDust} from './particles.js';
+import {createBite} from './combat.js';
+import {createBreakables} from './breakables.js';
 import {newPlayer,step} from './physics.js';
 import pkg from '../package.json';
 const game=document.querySelector('#game'), error=document.querySelector('#error');
@@ -23,23 +25,28 @@ function start(){
   const hint=document.querySelector('#hint'),gemLabel=document.querySelector('#gems'),fps=document.querySelector('#fps');
   document.querySelector('#version').textContent='v'+pkg.version;
   const originalHint=hint.innerHTML;
-  function reset(){Object.assign(p,newPlayer());input.clear();dino.reset();dust.clear();jump=false;acc=0;count=0;camX=p.x+1.5;camY=1.5;for(const g of gems){g.collected=false;g.mesh.visible=true;}gemLabel.textContent='◆ 0 / '+gems.length;hint.innerHTML=originalHint;}
+  const breakables=createBreakables(scene,collect),bite=createBite(p=>breakables.hit(p));
+  const total=gems.length+breakables.total;
+  function collect(){count++;gemLabel.textContent='◆ '+count+' / '+total;if(count===total)hint.textContent='All gems collected! Tap ↻ to play again.';}
+  gemLabel.textContent='◆ 0 / '+total;
+  function reset(){Object.assign(p,newPlayer());input.clear();dino.reset();dust.clear();breakables.reset();bite.reset();jump=false;attack=false;acc=0;count=0;camX=p.x+1.5;camY=1.5;for(const g of gems){g.collected=false;g.mesh.visible=true;}gemLabel.textContent='◆ 0 / '+total;hint.innerHTML=originalHint;}
   document.querySelector('#reset').addEventListener('click',reset);
   function resize(){const w=Math.max(1,game.clientWidth),h=Math.max(1,game.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   window.addEventListener('resize',resize);resize();
-  let last=performance.now(),acc=0,elapsed=0,frames=0,fpsTime=0,jump=false;const fixed=1/120;
+  let last=performance.now(),acc=0,elapsed=0,frames=0,fpsTime=0,jump=false,attack=false;const fixed=1/120;
   function frame(now){
     requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;elapsed+=dt;acc+=dt;frames++;fpsTime+=dt;
     if(fpsTime>=.5){fps.textContent=Math.round(frames/fpsTime)+' FPS';frames=0;fpsTime=0;}
-    jump=input.takeJump()||jump;
+    jump=input.takeJump()||jump;attack=input.takeAttack()||attack;
     while(acc>=fixed){
       const wasGrounded=p.grounded,oldY=p.y,oldVy=p.vy;
       step(p,input.axis(),jump,fixed);jump=false;acc-=fixed;
-      if(oldY < -7 && p.grounded && p.y===0){dino.reset();dust.clear();}
+      if(oldY < -7 && p.grounded && p.y===0){dino.reset();dust.clear();bite.reset();attack=false;}
       else if(!wasGrounded&&p.grounded&&oldVy < -2){dino.land(-oldVy);dust.land(p.x,p.y,-oldVy);}
+      bite.update(p,attack,fixed);attack=false;breakables.update(p,fixed,elapsed);
     }
-    dino.animate(p,elapsed,dt);dust.update(dt);
-    for(const g of gems){if(g.collected)continue;g.mesh.rotation.y=elapsed*2.1;g.mesh.position.y=g.y+Math.sin(elapsed*3+g.x)*.11;if(Math.abs(p.x-g.x)<.72&&Math.abs(p.y+.7-g.mesh.position.y)<.8){g.collected=true;g.mesh.visible=false;count++;gemLabel.textContent='◆ '+count+' / '+gems.length;if(count===gems.length)hint.textContent='All gems collected! Tap ↻ to play again.';}}
+    dino.animate(p,elapsed,dt,bite.time);dust.update(dt);
+    for(const g of gems){if(g.collected)continue;g.mesh.rotation.y=elapsed*2.1;g.mesh.position.y=g.y+Math.sin(elapsed*3+g.x)*.11;if(Math.abs(p.x-g.x)<.72&&Math.abs(p.y+.7-g.mesh.position.y)<.8){g.collected=true;g.mesh.visible=false;collect();}}
     camX+=(p.x+1.5-camX)*(1-Math.exp(-6*dt));camY+=(Math.max(1.5,p.y+1.2)-camY)*(1-Math.exp(-4*dt));
     const distance=camera.aspect<1?13:10.5;camera.position.set(camX,camY+3.5,distance);camera.lookAt(camX,camY,0);
     light.position.set(camX-3,12,7);light.target.position.set(camX,0,0);renderer.render(scene,camera);

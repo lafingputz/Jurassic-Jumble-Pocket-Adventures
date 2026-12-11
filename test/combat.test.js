@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createBite,nearestTarget,objectSpecs,rewardTotal} from '../src/combat.js';
+const p={x:0,y:0,facing:1,grounded:true};
+test('nearest forward live object on same level',()=>{const near={x:1,y:0,hp:1};assert.equal(nearestTarget([{x:-.5,y:0,hp:1},{x:.5,y:1,hp:1},{x:.6,y:0,hp:0},{x:1.8,y:0,hp:1},near],p),near);});
+test('no target outside range or behind',()=>assert.equal(nearestTarget([{x:2.2,y:0,hp:1},{x:-1,y:0,hp:1}],p),null));
+test('left facing targets left',()=>{const target={x:-1,y:0,hp:2};assert.equal(nearestTarget([target],{...p,facing:-1}),target);});
+test('bite deals one hit after windup and ignores presses during recovery',()=>{let hits=0;const b=createBite(()=>hits++);b.update(p,true,.05);assert.equal(hits,0);b.update(p,false,.10);assert.equal(hits,1);b.update(p,true,.15);b.update(p,false,.15);assert.equal(hits,1);assert.equal(b.time,null);});
+test('airborne bite rejected and jumping cancels windup',()=>{let hits=0;const b=createBite(()=>hits++);b.update({...p,grounded:false},true,.2);b.update(p,true,.05);b.update({...p,grounded:false},false,.2);assert.equal(hits,0);assert.equal(b.time,null);});
+test('six objects and 18 reward gems',()=>{assert.equal(objectSpecs.length,6);assert.equal(rewardTotal,18);});
