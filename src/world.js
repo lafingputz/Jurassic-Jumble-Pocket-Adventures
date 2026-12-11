@@ -4,7 +4,21 @@ export function createWorld(scene){
   const mat=c=>new T.MeshStandardMaterial({color:c,roughness:1});
   const grass=mat(0x7ebc4c),soil=mat(0xa77a49),rock=mat(0x71847c),bark=mat(0x79513c),leaf=mat(0x3d9056),leaf2=mat(0x65ad62);
   function mesh(g,m,x,y,z,shadow=false){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o;}
-  for(const p of platforms){const h=p.top===0?2:.42;mesh(new T.BoxGeometry(p.w,h,3.5),soil,p.x,p.top-h/2,0,true);mesh(new T.BoxGeometry(p.w,.13,3.6),grass,p.x,p.top-.065,0);}
+  // Merge touching ground segments for rendering only. Physics keeps its original platform list.
+  const surfaces=[];
+  for(const p of [...platforms].sort((a,b)=>a.top-b.top||a.x-b.x)){
+    const prev=surfaces[surfaces.length-1];
+    if(prev&&prev.top===p.top&&Math.abs(prev.x+prev.w/2-(p.x-p.w/2))<1e-6){
+      const left=prev.x-prev.w/2,right=p.x+p.w/2;prev.x=(left+right)/2;prev.w=right-left;
+    }else surfaces.push({...p});
+  }
+  // Stack the grass cap above the soil instead of sharing an exposed top plane.
+  // The top remains exactly at the collision height; only the internal boundary is shared.
+  for(const p of surfaces){
+    const h=p.top===0?2:.42, cap=.13, soilHeight=h-cap;
+    mesh(new T.BoxGeometry(p.w,soilHeight,3.5),soil,p.x,p.top-cap-soilHeight/2,0,true);
+    mesh(new T.BoxGeometry(p.w,cap,3.6),grass,p.x,p.top-cap/2,0,true);
+  }
   let seed=42;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
   const ico=new T.IcosahedronGeometry(1,0),cone=new T.ConeGeometry(1,1,7);
   for(let i=0;i<27;i++){const x=-19+i*3.2+(rand()-.5)*1.4,z=-4-rand()*5,h=2.5+rand()*2;
