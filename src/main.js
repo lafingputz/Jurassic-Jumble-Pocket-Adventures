@@ -6,6 +6,7 @@ import {createWorld} from './world.js';
 import {createDust} from './particles.js';
 import {createBite,nearestTarget} from './combat.js';
 import {createEnemies} from './enemies.js';
+import {createObjectives} from './objectives.js';
 import {enemyRewardTotal,newHealth,tickHealth,takeDamage} from './enemy-logic.js';
 import {createBreakables} from './breakables.js';
 import {newPlayer,step} from './physics.js';
@@ -31,10 +32,12 @@ function start(){
   let noticeTime=0;
   const breakables=createBreakables(scene,collect,enemyRewardTotal);
   const enemies=createEnemies(scene,e=>breakables.releaseRewards(e));
+  const objectives=createObjectives(scene,objectiveEvent);
+  const eggLabel=document.querySelector('#eggs'),friendLabel=document.querySelector('#friends');
   const bite=createBite(p=>{
-    const target=nearestTarget([...breakables.targets,...enemies.targets],p);
+    const target=nearestTarget([...breakables.targets,...enemies.targets,...objectives.targets],p);
     if(!target)return;
-    if(enemies.targets.includes(target))enemies.hit(target);else breakables.hitTarget(target);
+    if(enemies.targets.includes(target))enemies.hit(target);else if(objectives.targets.includes(target))objectives.hit(target);else breakables.hitTarget(target);
   });
   const total=gems.length+breakables.total+enemyRewardTotal;
   function showHealth(){
@@ -46,11 +49,25 @@ function start(){
   function respawnAfterDefeat(){
     Object.assign(p,newPlayer());Object.assign(health,newHealth());health.invulnerable=1.2;
     input.clear();dino.reset();dust.clear();bite.reset();jump=attack=false;
-    camX=p.x+1.5;camY=1.5;showHealth();message('Try again! Your amber is safe.');
+    camX=p.x+1.5;camY=1.5;showHealth();message('Try again! Your progress is safe.');
   }
-  function collect(){count++;gemLabel.textContent='◆ '+count+' / '+total;if(count===total)hint.textContent='All gems collected! Tap ↻ to play again.';}
+  function showObjectives(){
+    const o=objectives.progress();
+    eggLabel.textContent='🥚 '+o.eggs+' / '+objectives.eggTotal;
+    friendLabel.textContent='🦕 '+o.friends+' / '+objectives.friendTotal;
+    if(o.complete&&count===total)hint.textContent='100% complete! Tap ↻ to play again.';
+    else if(o.complete)hint.textContent='All eggs and friends safe! Amber is optional.';
+    else if(count===total)hint.textContent='All amber collected! Find the remaining eggs and friends.';
+  }
+  function objectiveEvent(kind){
+    showObjectives();
+    const o=objectives.progress();
+    message(o.complete?'All eggs and friends rescued!':kind==='egg'?'Egg recovered!':'Friend rescued!');
+  }
+  function collect(){count++;gemLabel.textContent='◆ '+count+' / '+total;showObjectives();}
+  showObjectives();
   gemLabel.textContent='◆ 0 / '+total;
-  function reset(){Object.assign(p,newPlayer());input.clear();dino.reset();dust.clear();breakables.reset();enemies.reset();bite.reset();Object.assign(health,newHealth());showHealth();notice.hidden=true;noticeTime=0;dino.root.visible=true;jump=false;attack=false;acc=0;count=0;camX=p.x+1.5;camY=1.5;for(const g of gems){g.collected=false;g.mesh.visible=true;}gemLabel.textContent='◆ 0 / '+total;hint.innerHTML=originalHint;}
+  function reset(){Object.assign(p,newPlayer());input.clear();dino.reset();dust.clear();breakables.reset();enemies.reset();objectives.reset();bite.reset();Object.assign(health,newHealth());showHealth();notice.hidden=true;noticeTime=0;dino.root.visible=true;jump=false;attack=false;acc=0;count=0;camX=p.x+1.5;camY=1.5;for(const g of gems){g.collected=false;g.mesh.visible=true;}gemLabel.textContent='◆ 0 / '+total;hint.innerHTML=originalHint;showObjectives();}
   document.querySelector('#reset').addEventListener('click',reset);
   function resize(){const w=Math.max(1,game.clientWidth),h=Math.max(1,game.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   window.addEventListener('resize',resize);resize();
@@ -72,7 +89,7 @@ function start(){
         bite.reset();showHealth();
         if(health.hearts===0)respawnAfterDefeat();else message('Ouch!');
       }
-      breakables.update(p,fixed,elapsed);
+      breakables.update(p,fixed,elapsed);objectives.update(p,fixed,elapsed);
     }
     dino.animate(p,elapsed,dt,bite.time);dust.update(dt);
     dino.root.visible=health.invulnerable<=0||Math.floor(health.invulnerable*14)%2===0;
