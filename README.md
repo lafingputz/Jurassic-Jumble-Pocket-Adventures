@@ -2,7 +2,7 @@
 
 A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Three.js and a custom JavaScript game engine.
 
-**Version 0.3.1 — Mobile action button clearance**
+**Version 0.3.2 — Sliding movement rocker**
 
 [Play on Netlify](https://jurassic-jumble-pocket-adventures.netlify.app)
 
@@ -10,7 +10,7 @@ A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Thre
 - Left/right arrows or A/D: movement.
 - Space, W or Up: jump.
 - F or X: bite attack (grounded only).
-- Touch: hold left/right and tap jump or bite. Landscape recommended.
+- Touch: hold either side of the movement rocker and slide across without lifting to reverse; center or release to stop. Jump and bite remain separate multitouch buttons. Landscape recommended.
 - Restart button: reset player, gems, and breakables.
 
 ## Development
@@ -28,4 +28,4 @@ WebGL 2 is required.
 - v0.2.1: 9/9 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome. FPS not recorded; performance smooth. Grounded breathing accepted.
 - v0.3.0: 39/39 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, 60 FPS. All combat, destructibles, reward and regression checks passed. Known issue: Netlify hosting badge overlaps action buttons when phone is folded closed.
 - v0.3.1: raised right-hand action group by 48 CSS pixels to reserve the bottom-right corner for hosting overlays; left-hand controls and gameplay unchanged. Mobile acceptance pending.
-
+- v0.3.2: continuous horizontal touch rocker with 12% center dead zone, pointer capture and release/cancel cleanup. Digital movement physics and v0.3.1 action clearance retained; mobile acceptance pending.

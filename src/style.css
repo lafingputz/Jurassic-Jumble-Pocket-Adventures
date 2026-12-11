@@ -4,3 +4,18 @@
 /* Reserve the bottom-right corner for hosting/browser overlays without hiding them.
    Keep the movement controls where they were; only the action group moves up. */
 #controls .actions{margin-bottom:48px}
+
+/* One continuous pointer surface. Visual sectors never intercept pointer input. */
+#controls #movement-rocker{
+  width:calc(2 * clamp(62px,14vh,92px) + 12px);
+  height:clamp(62px,14vh,92px);border-radius:999px;padding:3px;display:grid;
+  grid-template-columns:44fr 12fr 44fr;align-items:stretch;overflow:hidden;
+}
+#movement-rocker span{display:flex;align-items:center;justify-content:center;pointer-events:none;border-radius:999px;}
+#movement-rocker .rocker-center{font-size:17px;color:#ffffff90}
+#movement-rocker[data-direction="-1"] .rocker-left,
+#movement-rocker[data-direction="1"] .rocker-right{background:#c5802bde}
+#movement-rocker[data-direction="0"][data-engaged="true"] .rocker-center{background:#ffffff30}
+@media(max-width:420px){
+  #controls #movement-rocker{width:calc(2 * clamp(44px,15vw,65px) + 6px);height:clamp(44px,15vw,65px)}
+}
