@@ -4,8 +4,16 @@ export function createDino(){
   const green=new T.MeshStandardMaterial({color:0x70b950,roughness:.85}),dark=new T.MeshStandardMaterial({color:0x3d873e}),cream=new T.MeshStandardMaterial({color:0xe9df94}),white=new T.MeshStandardMaterial({color:0xfffbea}),black=new T.MeshStandardMaterial({color:0x20252a});
   const sphere=new T.SphereGeometry(1,12,10);
   function ell(parent,mat,x,y,z,sx,sy,sz){const m=new T.Mesh(sphere,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m;}
-  ell(body,green,0,.82,0,.66,.45,.36);
-  ell(body,cream,.16,.64,.02,.42,.27,.32);
+  const torso=ell(body,green,0,.82,0,.66,.45,.36);
+  const belly=ell(body,cream,.16,.64,.02,.42,.27,.32);
+  const breathMeshes=[torso,belly];
+  const restScales=breathMeshes.map(m=>m.scale.clone());
+  function breathe(amount){
+    breathMeshes.forEach((m,i)=>{
+      const s=restScales[i];
+      m.scale.set(s.x*(1+amount*.018),s.y*(1+amount*.045),s.z*(1+amount*.065));
+    });
+  }
   ell(body,green,.40,1.11,0,.25,.44,.27).rotation.z=-.32;
   const head=new T.Group();head.position.set(.59,1.38,0);body.add(head);
   ell(head,green,0,0,0,.49,.35,.31);
@@ -28,7 +36,7 @@ export function createDino(){
   for(let i=0;i<4;i++)ell(body,dark,-.36+i*.19,1.19,0,.08,.13,.085);
   let stride=0,phase=0,landing=0;
   const damp=(from,to,rate,dt)=>T.MathUtils.lerp(from,to,1-Math.exp(-rate*dt));
-  function reset(){stride=0;phase=0;landing=0;body.scale.set(1,1,1);body.position.y=0;body.rotation.z=0;legs.forEach(l=>l.rotation.z=0);arms.forEach(a=>a.rotation.z=0);head.rotation.z=0;tail.rotation.set(0,0,0);}
+  function reset(){stride=0;phase=0;landing=0;breathe(0);body.scale.set(1,1,1);body.position.y=0;body.rotation.z=0;legs.forEach(l=>l.rotation.z=0);arms.forEach(a=>a.rotation.z=0);head.rotation.z=0;tail.rotation.set(0,0,0);}
   return {root,reset,land(speed){landing=Math.min(1,Math.max(0,speed/8));},animate(p,t,dt){
     root.position.set(p.x,p.y,0);
     // Face the input direction immediately, as in the accepted movement build.
@@ -41,8 +49,11 @@ export function createDino(){
     const air=p.grounded?0:T.MathUtils.clamp(p.vy/9,-1,1);
     const squashY=1-compression+(p.grounded?0:Math.max(0,air)*.045);
     body.scale.set(1+compression*.55,squashY,1+compression*.35);
-    const idle=Math.sin(t*3)*.018*(1-stride);
-    body.position.y=p.grounded?Math.abs(Math.sin(phase))*stride*.045+Math.max(0,idle):0;
+    // Idle breathing expands only the torso and belly; feet and root do not rise.
+    // Fade the breath during running, jumping and landing recovery.
+    const idleWeight=p.grounded?(1-Math.max(moving,stride))*(1-landing):0;
+    breathe((.5-.5*Math.cos(t*3))*idleWeight);
+    body.position.y=p.grounded?Math.abs(Math.sin(phase))*stride*.045:0;
     body.rotation.z=damp(body.rotation.z,p.grounded?-stride*.045:air*.10,14,dt);
     legs.forEach((leg,i)=>{
       const pose=p.grounded?Math.sin(phase+i*Math.PI)*stride*.57:(p.vy>0?(i?-.48:.38):(i?-.13:.18));
