@@ -11,6 +11,7 @@ import {createLevelMarkers} from './level-markers.js';
 import {newProgress,checkpointAt,spawnAtCheckpoint,updateExit,completionSummary} from './level-progress.js';
 import {newHealth,tickHealth,takeDamage} from './enemy-logic.js';
 import {getLevel,countRewards} from './levels.js';
+import {mapHref} from './map-logic.js';
 import {createBreakables} from './breakables.js';
 import {newPlayer,step} from './physics.js';
 import pkg from '../package.json';
@@ -20,6 +21,9 @@ try{start();}catch(e){console.error(e);fail(e);}
 function start(){
   const level=getLevel(new URLSearchParams(location.search).get('level'));
   const enemyRewardTotal=countRewards(level.enemies);
+  const returnToMap=()=>location.assign(mapHref(location.pathname,level.id));
+  document.querySelector('#back-map').addEventListener('click',()=>{if(confirm('Return to the world map? Your current level run will reset.'))returnToMap();});
+  document.querySelector('#results-map').addEventListener('click',returnToMap);
   document.querySelector('#level-name').textContent=level.id+' · '+level.name;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;

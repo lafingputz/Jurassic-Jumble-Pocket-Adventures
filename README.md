@@ -2,7 +2,7 @@
 
 A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Three.js and a custom JavaScript game engine.
 
-**Version 0.6.1.2 — Checkpoint clearance correction**
+**Version 0.6.2 — 2D overworld map**
 
 [Play on GitHub Pages](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/)
 
@@ -14,13 +14,13 @@ A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Thre
 - F or X: bite attack (grounded only).
 - Touch: hold either side of the movement rocker and slide across without lifting to reverse; center or release to stop. Jump and bite remain separate multitouch buttons. Landscape recommended.
 - Restart button: reset player, hearts, enemies, gems, breakables, eggs and dinosaur rescues.
-- Approach three eggs to recover them. Bite two wooden cages to rescue friends. All eggs and friends are the main objectives; 36 amber gems are optional for 100% completion. Objectives persist through defeat and falls. Touch the exit at the far right after completing the main objectives; the results screen offers replay or continued exploration. Persistent save and the overworld are not implemented yet.
+- Approach three eggs to recover them. Bite two wooden cages to rescue friends. All eggs and friends are the main objectives; 36 amber gems are optional for 100% completion. Objectives persist through defeat and falls. Touch the exit at the far right after completing the main objectives; the results screen offers replay or continued exploration. The world map is the default entry screen. Use Map during a run (confirmation required, current run resets) or World map on the results screen. Persistent save and level unlocking are not implemented yet.
 - Contact with a beetle costs a heart. In Fernleaf Trail, two automatic ground checkpoints activate at x=26 and x=31.5. Mossy Crossing has one at x=22. At zero hearts, return to the latest checkpoint (or start) with full health, retaining collectibles, defeated enemies and rescues. Falling returns to the latest checkpoint without costing a heart; restart clears checkpoints.
 
 ## Test courses
 - [1-1 Fernleaf Trail](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-1): original course, 36 amber, 3 eggs, 2 friends, 2 checkpoints.
 - [1-2 Mossy Crossing](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-2): alternate course, 21 amber, 2 eggs, 1 friend, 1 checkpoint.
-- The default or an unknown level query loads 1-1. Direct URLs load independent fresh runs; replay restarts the selected course. These temporary URLs will be replaced by the overworld's level selection workflow. No persistent save yet.
+- The default URL and unknown level query show the 2D overworld. Both courses are available for testing; choose a node and tap Play level. Direct URLs still load independent fresh runs; replay restarts the selected course. Returning to the map highlights the course you left. Unlocking and saved completion statistics are deferred.
 
 ## Development
 Node.js 22 recommended. Run `npm install`, `npm test`, `npm run dev`, or `npm run build`. GitHub Actions tests and builds the main branch, then deploys dist to GitHub Pages using the repository subpath as Vite's base. In repository Settings > Pages, select GitHub Actions as the publishing source, then run the existing Test, build and deploy to GitHub Pages workflow if needed. No package lock is currently committed, so CI uses npm install rather than npm ci. The Netlify configuration is retained for the legacy fallback; stop its automatic builds in Netlify to conserve credits.
@@ -46,6 +46,8 @@ WebGL 2 is required.
 - v0.6.1.1: moved Fernleaf Trail's first checkpoint from x=21.5 to x=26, clear of the overhead platform; updated Pages actions to Node.js 24-compatible releases while retaining Node.js 22 for the game build. GitHub Pages migration verified by player; full mobile acceptance pending.
 
 - v0.6.1.2: CI caught the second Fernleaf Trail checkpoint overlapping the stepping platform. Moved it from x=30.8 to x=31.5, verified support and overhead clearance for every checkpoint, and updated the ordered-checkpoint regression test. The clearance test remains enabled. Mobile acceptance pending.
+
+- v0.6.2: illustrated SVG Fernleaf Valley overworld, two selectable course nodes, data-driven objective previews, map-to-level navigation and return-to-map controls. Both trails intentionally open for testing. Mobile acceptance pending. v0.6.1.2 CI verified 35/35 PASS and successful Pages deployment; user submitted 10/10 maintenance checks using the earlier v0.6.1.1 checklist (second checkpoint position/version not separately confirmed).
 
 ## Progression roadmap
 - v0.6.1: data-driven level loading.
