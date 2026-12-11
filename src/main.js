@@ -11,7 +11,8 @@ import {createLevelMarkers} from './level-markers.js';
 import {newProgress,checkpointAt,spawnAtCheckpoint,updateExit,completionSummary} from './level-progress.js';
 import {newHealth,tickHealth,takeDamage} from './enemy-logic.js';
 import {getLevel,countRewards} from './levels.js';
-import {mapHref} from './map-logic.js';
+import {mapHref,world} from './map-logic.js';
+import {browserProgressStorage,loadProgress,saveProgress,recordCompletion,nodeStatus,completionCount} from './adventure-progress.js';
 import {createBreakables} from './breakables.js';
 import {newPlayer,step} from './physics.js';
 import pkg from '../package.json';
@@ -87,6 +88,11 @@ function start(){
   function showCheckpoint(){checkpointLabel.textContent=progress.checkpoint<0?'⚑ Start':'⚑ '+(progress.checkpoint+1)+'/'+level.checkpoints.length;markers.update(progress.checkpoint,objectives.progress().complete);}
   function finishLevel(){
     const s=completionSummary(objectives.progress(),count,total);
+    const storage=browserProgressStorage(),before=loadProgress(storage);
+    const after=recordCompletion(before,level.id,s);
+    const saved=saveProgress(storage,after);
+    const unlocked=world.nodes.find(n=>nodeStatus(before,n.levelId)==='locked'&&nodeStatus(after,n.levelId)!=='locked');
+    document.querySelector('#result-unlock').textContent=!saved?'Browser storage unavailable. Completion could not be retained on the map.':unlocked?getLevel(unlocked.levelId).name+' unlocked!':completionCount(after)===world.nodes.length?'All trails completed!':'Completion record updated.';
     paused=true;input.clear();bite.reset();jump=attack=false;acc=0;p.vx=0;
     resultTitle.textContent=s.perfect?'100% Complete!':'Level Complete!';
     resultStats.textContent='🥚 Eggs: '+s.eggs+' / '+objectives.eggTotal+'  ·  🦕 Friends: '+s.friends+' / '+objectives.friendTotal+'  ·  ◆ Amber: '+s.amber+' / '+s.total;

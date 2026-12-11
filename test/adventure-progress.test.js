@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {cleanProgress,nodeStatus,recordCompletion,loadProgress,saveProgress,completionCount} from '../src/adventure-progress.js';
+const first=amber=>({complete:true,eggs:3,friends:2,amber});
+const second=amber=>({complete:true,eggs:2,friends:1,amber});
+const fresh=()=>cleanProgress(null);
+test('fresh adventure unlocks only first level',()=>{const p=fresh();assert.equal(nodeStatus(p,'1-1'),'available');assert.equal(nodeStatus(p,'1-2'),'locked');assert.equal(nodeStatus(p,'bad'),'locked');});
+test('incomplete or invalid results do not unlock trails',()=>{const p=fresh();for(const s of [{...first(5),complete:false},{...first(5),eggs:2},first(37),first(-1)])assert.equal(recordCompletion(p,'1-1',s),p);assert.equal(recordCompletion(p,'1-2',second(21)),p);});
+test('first level exit unlocks second even without amber',()=>{const p=recordCompletion(fresh(),'1-1',first(0));assert.equal(nodeStatus(p,'1-1'),'completed');assert.equal(nodeStatus(p,'1-2'),'available');assert.equal(p.records['1-1'].bestAmber,0);});
+test('replays keep best score, including 100 percent',()=>{let p=recordCompletion(fresh(),'1-1',first(15));p=recordCompletion(p,'1-1',first(36));p=recordCompletion(p,'1-1',first(10));assert.equal(p.records['1-1'].bestAmber,36);p=recordCompletion(p,'1-2',second(21));assert.equal(completionCount(p),2);assert.equal(p.records['1-2'].bestAmber,21);});
+test('session storage round trip and reset',()=>{const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};const p=recordCompletion(fresh(),'1-1',first(12));assert.equal(saveProgress(storage,p),true);assert.deepEqual(loadProgress(storage),p);assert.equal(saveProgress(storage,fresh()),true);assert.equal(nodeStatus(loadProgress(storage),'1-2'),'locked');});
+test('invalid or inaccessible storage fails safely',()=>{assert.deepEqual(loadProgress({getItem:()=>'{'}),fresh());assert.deepEqual(loadProgress(null),fresh());assert.equal(saveProgress(null,fresh()),false);assert.deepEqual(cleanProgress({records:{'1-1':{completed:true,bestAmber:99},bad:{completed:true,bestAmber:0}}}),fresh());});

@@ -1,8 +1,13 @@
 import './style.css';
-import {levelFromSearch} from './map-logic.js';
+import {levelFromSearch,mapHref} from './map-logic.js';
+import {browserProgressStorage,loadProgress,nodeStatus} from './adventure-progress.js';
 import pkg from '../package.json';
 const level=levelFromSearch(location.search);
-if(level){
+// A restored history page may contain an obsolete unlock state.
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+if(level&&nodeStatus(loadProgress(browserProgressStorage()),level.id)==='locked'){
+  location.replace(mapHref(location.pathname,level.id));
+}else if(level){
   document.querySelector('#game').hidden=false;
   import('./main.js').catch(e=>{
     console.error(e);const error=document.querySelector('#error');
