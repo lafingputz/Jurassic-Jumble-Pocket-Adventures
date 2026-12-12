@@ -1,11 +1,12 @@
 {
   "name": "jurassic-jumble-pocket-adventures",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build && node scripts/check-build.mjs",
+    "test:browser": "node scripts/browser-smoke.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test"
   },
@@ -13,6 +14,7 @@
     "three": "0.180.0"
   },
   "devDependencies": {
-    "vite": "6.3.6"
+    "vite": "6.3.6",
+    "playwright": "1.51.1"
   }
 }

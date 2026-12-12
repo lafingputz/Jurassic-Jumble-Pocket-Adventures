@@ -19,7 +19,7 @@ import {worldSummary,worldMilestone} from './world-summary.js';
 import pkg from '../package.json';
 const game=document.querySelector('#game'), error=document.querySelector('#error');
 function fail(e){error.hidden=false;error.textContent='Unable to run the game. WebGL 2 is required. Try another browser or enable hardware acceleration.\n'+(e?.message||e);}
-try{start();}catch(e){console.error(e);fail(e);}
+export function startGame(){start();}
 function start(){
   const level=getLevel(new URLSearchParams(location.search).get('level'));
   const enemyRewardTotal=countRewards(level.enemies);

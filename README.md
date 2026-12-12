@@ -2,7 +2,7 @@
 
 A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Three.js and a custom JavaScript game engine.
 
-**Version 1.0.1 — Startup stylesheet and navigation cache fix**
+**Version 1.0.2 — Self-contained deployment and browser startup test**
 
 [Play on GitHub Pages](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/)
 
@@ -71,6 +71,8 @@ WebGL 2 is required.
 - v1.0.0: world summary and story resolution, world-complete and Golden Amber Champion milestones, original victory fanfare, persistent achievement presentation derived from existing records, and responsive statistics screen. Mobile acceptance pending.
 
 - v1.0.1: user reported unstyled overworld after title navigation in v1.0.0. CI had passed 69/69 and deployed; exact browser/CDN cache cause unconfirmed. Startup CSS now bundled into the hashed entry JavaScript and applied before rendering, with inline hidden-state fallback. Internal routes carry the current version parameter; production build asserts the stylesheet is present in the entry asset. Existing saves and gameplay unchanged. Mobile acceptance pending.
+
+- v1.0.2: user reported a blank green screen in v1.0.1 despite successful deployment and 70/70 logic tests. Production now embeds the entire JS bundle, CSS and SVGs in one HTML document; startup has a visible loading/error/retry screen. Chromium smoke tests run against the built HTML before deployment, including title/map/statistics/gameplay navigation and saved records. No change to the save format or gameplay. Root cause of device failure not confirmed; mobile acceptance pending.
 
 ## Progression roadmap
 - v0.6.1: data-driven level loading.

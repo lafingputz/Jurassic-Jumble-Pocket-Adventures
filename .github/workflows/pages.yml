@@ -28,6 +28,10 @@ jobs:
       - run: npm test
       - name: Build for repository subpath
         run: npm run build -- --base="/${GITHUB_REPOSITORY#*/}/"
+      - name: Install browser for startup test
+        run: npx playwright install --with-deps chromium
+      - name: Browser startup and navigation smoke test
+        run: npm run test:browser
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
