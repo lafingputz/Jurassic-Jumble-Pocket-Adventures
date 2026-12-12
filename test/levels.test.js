@@ -15,3 +15,7 @@ test('checkpoint flags are clear of overhead platforms',()=>{for(const l of leve
 
 // Cage extents include the outer corner posts (x +/- .7075) and roof (y 1.4275), rounded up for clearance.
 test('rescue cages have full ground support and clear overhead platforms',()=>{for(const l of levels){for(const c of l.friends){const left=c.x-.75,right=c.x+.75;assert.ok(l.platforms.some(p=>p.top===c.y&&p.x-p.w/2<=left&&p.x+p.w/2>=right),l.id+' unsupported cage '+c.x);assert.ok(!l.platforms.some(p=>p.top>c.y&&p.top-.42<c.y+1.5&&p.x+p.w/2>left&&p.x-p.w/2<right),l.id+' overlapping cage '+c.x);}}});
+
+// Cage half-width .75 plus exit gate half-width 1.0, including caps.
+test('rescue cages do not intersect exit gates',()=>{for(const l of levels)for(const c of l.friends)assert.ok(Math.abs(c.x-l.exit.x)>=1.75||c.y+1.5<=l.exit.y||c.y>=l.exit.y+2.54,l.id+' cage at '+c.x+' overlaps exit '+l.exit.x);});
+test('Canopy Heights extended clearing supports the gate and allows reaching the new exit',()=>{const l=getLevel('1-5');assert.equal(l.exit.x,99);assert.equal(l.friends.at(-1).x,95);assert.ok(l.platforms.some(b=>b.top===0&&b.x-b.w/2<=98&&b.x+b.w/2>=100));const p={...newPlayer(l),x:95};for(let i=0;i<240;i++)assert.equal(step(p,1,false,1/120,false,l),false);assert.equal(p.x,99);assert.equal(p.y,0);assert.equal(p.grounded,true);const s=newProgress();assert.equal(updateExit(s,p,{complete:false},l),'locked');assert.equal(updateExit(s,p,{complete:true},l),'complete');assert.deepEqual(levelTotals(l),{amber:61,eggs:4,friends:4});});

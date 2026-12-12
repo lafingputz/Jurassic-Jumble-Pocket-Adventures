@@ -1148,7 +1148,7 @@ export const levels=[
     },
     "bounds": {
       "minX": -8,
-      "maxX": 96
+      "maxX": 99
     },
     "platforms": [
       {
@@ -1167,8 +1167,8 @@ export const levels=[
         "top": 0
       },
       {
-        "x": 86.5,
-        "w": 19,
+        "x": 88.5,
+        "w": 23,
         "top": 0
       },
       {
@@ -1496,7 +1496,7 @@ export const levels=[
       }
     ],
     "exit": {
-      "x": 96,
+      "x": 99,
       "y": 0
     },
     "rewardLanes": [
