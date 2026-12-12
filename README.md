@@ -2,7 +2,9 @@
 
 A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Three.js and a custom JavaScript game engine.
 
-**Version 1.0.2 — Self-contained deployment and browser startup test**
+**Version 1.0.2 — World 1 complete; accepted December 11, 2026**
+
+Stable baseline: 32/32 mobile acceptance checks, 70/70 automated logic tests, Chromium browser smoke test and GitHub Pages deployment passed. Tested on Samsung Z Fold 8 Ultra / Chrome at 60 FPS. Accepted game-code baseline: `a5d1097a51d9141a367bceba5f7ced346da82a08` ([successful workflow](https://github.com/lafingputz/Jurassic-Jumble-Pocket-Adventures/actions/runs/48905686848)). No outstanding reported issues. Art, character assets and synthesized audio remain prototypes.
 
 [Play on GitHub Pages](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/)
 
@@ -72,7 +74,7 @@ WebGL 2 is required.
 
 - v1.0.1: user reported unstyled overworld after title navigation in v1.0.0. CI had passed 69/69 and deployed; exact browser/CDN cache cause unconfirmed. Startup CSS now bundled into the hashed entry JavaScript and applied before rendering, with inline hidden-state fallback. Internal routes carry the current version parameter; production build asserts the stylesheet is present in the entry asset. Existing saves and gameplay unchanged. Mobile acceptance pending.
 
-- v1.0.2: user reported a blank green screen in v1.0.1 despite successful deployment and 70/70 logic tests. Production now embeds the entire JS bundle, CSS and SVGs in one HTML document; startup has a visible loading/error/retry screen. Chromium smoke tests run against the built HTML before deployment, including title/map/statistics/gameplay navigation and saved records. No change to the save format or gameplay. Root cause of device failure not confirmed; mobile acceptance pending.
+- v1.0.2: user reported a blank green screen in v1.0.1 despite successful deployment and 70/70 logic tests. Production now embeds the entire JS bundle, CSS and SVGs in one HTML document; startup has a visible loading/error/retry screen. Chromium smoke tests run against the built HTML before deployment, including title/map/statistics/gameplay navigation and saved records. No change to the save format or gameplay. Root cause of device failure not confirmed; final mobile acceptance passed 32/32, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, 60 FPS, no issues (December 11, 2026).
 
 - v1.0.2 CI maintenance: initial build passed all 70 logic tests and self-contained HTML validation, but Playwright 1.51.1 could not install browser dependencies on Ubuntu 26.04. Pin build runner to Ubuntu 24.04; retain required browser smoke test before deployment. Game version remains 1.0.2.
 
@@ -83,4 +85,5 @@ WebGL 2 is required.
 - v0.7.0: menus, audio and persistent save data.
 - v0.8.0: first full authored adventure level.
 - v0.9.0: additional levels and visual polish.
-- v1.0.0: first complete world.
+- v1.0.0–v1.0.2: first complete world, startup recovery and final acceptance — complete.
+- Next: discuss visual identity, character design, asset pipeline and future gameplay before committing to new implementation milestones.
