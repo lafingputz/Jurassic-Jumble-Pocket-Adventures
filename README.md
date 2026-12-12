@@ -74,6 +74,8 @@ WebGL 2 is required.
 
 - v1.0.2: user reported a blank green screen in v1.0.1 despite successful deployment and 70/70 logic tests. Production now embeds the entire JS bundle, CSS and SVGs in one HTML document; startup has a visible loading/error/retry screen. Chromium smoke tests run against the built HTML before deployment, including title/map/statistics/gameplay navigation and saved records. No change to the save format or gameplay. Root cause of device failure not confirmed; mobile acceptance pending.
 
+- v1.0.2 CI maintenance: initial build passed all 70 logic tests and self-contained HTML validation, but Playwright 1.51.1 could not install browser dependencies on Ubuntu 26.04. Pin build runner to Ubuntu 24.04; retain required browser smoke test before deployment. Game version remains 1.0.2.
+
 ## Progression roadmap
 - v0.6.1: data-driven level loading.
 - v0.6.2: 2D overworld map with connected level nodes (not an explorable sandbox).
