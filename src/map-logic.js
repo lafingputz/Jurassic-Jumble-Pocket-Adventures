@@ -25,3 +25,10 @@ export function selectedNode(search){
 export function mapHref(pathname,id){
   return pathname+(world.nodes.some(n=>n.levelId===id)?'?selected='+encodeURIComponent(id):'');
 }
+
+// Preserve route parameters and repository subpaths while separating cached releases.
+export function versionedHref(href,version){
+  const hashIndex=href.indexOf('#'),fragment=hashIndex<0?'':href.slice(hashIndex),route=hashIndex<0?href:href.slice(0,hashIndex);
+  const i=route.indexOf('?'),path=i<0?route:route.slice(0,i),params=new URLSearchParams(i<0?'':route.slice(i+1));
+  params.set('v',version);return path+'?'+params.toString()+fragment;
+}

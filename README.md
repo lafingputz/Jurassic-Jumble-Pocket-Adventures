@@ -2,7 +2,7 @@
 
 A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Three.js and a custom JavaScript game engine.
 
-**Version 1.0.0 — Fernleaf Valley complete**
+**Version 1.0.1 — Startup stylesheet and navigation cache fix**
 
 [Play on GitHub Pages](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/)
 
@@ -69,6 +69,8 @@ WebGL 2 is required.
 - v0.9.2: moved the Canopy Heights exit from x=96 to x=99, extended final ground to x=100 and playable bounds to x=99. Final cage stays at x=95. Reward lanes, collectible totals and save data unchanged. Added all-world cage-to-exit clearance test and new exit reachability/completion test. 11/11 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, 60 FPS; no issues.
 
 - v1.0.0: world summary and story resolution, world-complete and Golden Amber Champion milestones, original victory fanfare, persistent achievement presentation derived from existing records, and responsive statistics screen. Mobile acceptance pending.
+
+- v1.0.1: user reported unstyled overworld after title navigation in v1.0.0. CI had passed 69/69 and deployed; exact browser/CDN cache cause unconfirmed. Startup CSS now bundled into the hashed entry JavaScript and applied before rendering, with inline hidden-state fallback. Internal routes carry the current version parameter; production build asserts the stylesheet is present in the entry asset. Existing saves and gameplay unchanged. Mobile acceptance pending.
 
 ## Progression roadmap
 - v0.6.1: data-driven level loading.

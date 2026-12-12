@@ -1,16 +1,19 @@
-import './style.css';
-import {levelFromSearch,mapHref} from './map-logic.js';
+import stylesheet from './style.css?inline';
+import {levelFromSearch,mapHref,versionedHref} from './map-logic.js';
 import {browserProgressStorage,loadProgress,nodeStatus,completionCount} from './adventure-progress.js';
 import {initAudio} from './audio.js';
 import {worldSummary} from './world-summary.js';
 import titleArt from './fernleaf-map.svg';
 import pkg from '../package.json';
+// Keep the stylesheet in the same hashed entry module as the navigation code.
+const style=document.createElement('style');style.id='game-styles';style.textContent=stylesheet;document.head.append(style);
+for(const link of document.querySelectorAll('a[href^="?"]'))link.setAttribute('href',versionedHref(link.getAttribute('href'),pkg.version));
 const params=new URLSearchParams(location.search),level=levelFromSearch(location.search);
 const storage=browserProgressStorage(),progress=loadProgress(storage);
 initAudio();
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 if(level&&nodeStatus(progress,level.id)==='locked'){
-  location.replace(mapHref(location.pathname,level.id));
+  location.replace(versionedHref(mapHref(location.pathname,level.id),pkg.version));
 }else if(level){
   document.querySelector('#game').hidden=false;
   import('./main.js').catch(e=>{
@@ -33,5 +36,5 @@ if(level&&nodeStatus(progress,level.id)==='locked'){
   const titleAward=root.querySelector('#title-award');titleAward.hidden=!stats.complete;titleAward.textContent=stats.champion?'★ Golden Amber Champion':'🏆 Fernleaf Valley complete';
   root.querySelector('#start-adventure').textContent=count?'Continue adventure ▶':'Start adventure ▶';
   root.querySelector('#title-save-note').textContent=storage?.mode==='local'?'Adventure progress saves automatically on this browser.':storage?.mode==='session'?'Permanent storage unavailable; progress lasts for this tab.':'Browser storage unavailable; progress cannot be retained.';
-  root.querySelector('#start-adventure').addEventListener('click',()=>location.assign('?map=1'));
+  root.querySelector('#start-adventure').addEventListener('click',()=>location.assign(versionedHref('?map=1',pkg.version)));
 }

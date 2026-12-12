@@ -1,0 +1,11 @@
+import {readFile,readdir} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const html=await readFile('dist/index.html','utf8');
+assert.ok(!/<link\b[^>]*\brel=["']stylesheet["']/i.test(html),'Startup styling must not depend on a separate stylesheet request');
+const assets=await readdir('dist/assets');
+const entry=html.match(/<script\b[^>]*\bsrc=["']([^"']+\.js)["']/i)?.[1];
+assert.ok(entry,'Built entry script not found');
+const filename=entry.split('/').pop();assert.ok(assets.includes(filename),'Built entry script missing');
+const source=await readFile('dist/assets/'+filename,'utf8');
+assert.ok(source.includes('game-styles')&&source.includes('.map-routes')&&source.includes('#summary-screen')&&source.includes('#movement-rocker'),'Built entry must contain startup, map, summary and gameplay CSS');
+console.log('Production asset check passed: startup CSS bundled with entry module.');

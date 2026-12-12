@@ -1,5 +1,4 @@
 import * as T from 'three';
-import './style.css';
 import {createInput} from './input.js';
 import {createDino} from './dino.js';
 import {createWorld} from './world.js';
@@ -11,7 +10,7 @@ import {createLevelMarkers} from './level-markers.js';
 import {newProgress,checkpointAt,spawnAtCheckpoint,updateExit,completionSummary} from './level-progress.js';
 import {newHealth,tickHealth,takeDamage} from './enemy-logic.js';
 import {getLevel,countRewards} from './levels.js';
-import {mapHref,world} from './map-logic.js';
+import {mapHref,world,versionedHref} from './map-logic.js';
 import {browserProgressStorage,loadProgress,saveProgress,recordCompletion,nodeStatus,completionCount} from './adventure-progress.js';
 import {createBreakables} from './breakables.js';
 import {newPlayer,step} from './physics.js';
@@ -27,11 +26,11 @@ function start(){
   const zoneLabel=document.querySelector('#zone-name');
   let lastZone='';
   function showZone(x){if(!level.zones)return;const z=level.zones.findLast(s=>x>=s.x)?.name||level.zones[0].name;if(z!==lastZone){lastZone=z;zoneLabel.hidden=false;zoneLabel.textContent=z;}}
-  const returnToMap=()=>location.assign(mapHref(location.pathname,level.id));
+  const returnToMap=()=>location.assign(versionedHref(mapHref(location.pathname,level.id),pkg.version));
   document.querySelector('#back-map').addEventListener('click',()=>{if(confirm('Return to the world map? Your current level run will reset.'))returnToMap();});
   document.querySelector('#results-map').addEventListener('click',returnToMap);
   const worldButton=document.querySelector('#results-world');
-  worldButton.addEventListener('click',()=>location.assign('?summary=1'));
+  worldButton.addEventListener('click',()=>location.assign(versionedHref('?summary=1',pkg.version)));
   document.querySelector('#level-name').textContent=level.id+' · '+level.name;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;

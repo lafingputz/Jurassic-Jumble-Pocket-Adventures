@@ -1,5 +1,5 @@
 import {getLevel,levelTotals} from './levels.js';
-import {world,selectedNode,levelHref,newPaths} from './map-logic.js';
+import {world,selectedNode,levelHref,newPaths,versionedHref} from './map-logic.js';
 import {browserProgressStorage,loadProgress,saveProgress,cleanProgress,nodeStatus,completionCount} from './adventure-progress.js';
 import mapArt from './fernleaf-map.svg';
 import lockedArt from './fernleaf-map-locked.svg';
@@ -47,7 +47,7 @@ export function startOverworld(version){
     play.textContent=state==='locked'?'Locked 🔒':rec?'Replay level ▶':'Play level ▶';
     root.querySelector('#map-message').textContent=state==='locked'?'Complete '+getLevel(node.requires).name+' to unlock this trail.':rec?'Best completed run. Replay to improve your amber total.':level.description|| (level.theme==='ruins'?'Explore four regions, cross rivers and rescue every friend.':'Recover every egg and rescue every friend!');
   }
-  play.addEventListener('click',()=>{if(nodeStatus(progress,selected.levelId)!=='locked')location.assign(levelHref(selected.levelId));});
+  play.addEventListener('click',()=>{if(nodeStatus(progress,selected.levelId)!=='locked')location.assign(versionedHref(levelHref(selected.levelId),version));});
   for(const node of world.nodes){
     const level=getLevel(node.levelId);
     const button=document.createElement('button');
