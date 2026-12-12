@@ -2,7 +2,7 @@
 
 A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Three.js and a custom JavaScript game engine.
 
-**Version 0.9.2 — Final exit clearance**
+**Version 1.0.0 — Fernleaf Valley complete**
 
 [Play on GitHub Pages](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/)
 
@@ -25,6 +25,9 @@ A mobile-first, browser-based 2.5D dinosaur adventure platformer built with Thre
 - [1-4 Crystal Hollow](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-4): 48 amber, 3 eggs, 3 friends, 3 checkpoints. Unlocks after 1-3.
 - [1-5 Canopy Heights](https://lafingputz.github.io/Jurassic-Jumble-Pocket-Adventures/?level=1-5): 61 amber, 4 eggs, 4 friends, 3 checkpoints. Unlocks after 1-4.
 - The default URL shows the title; ?map=1 and unknown level queries show the 2D overworld. Level 1-1 starts available, and 1-2 unlocks after completing 1-1 at its exit. Locked direct URLs redirect to the map. Returning to the map highlights the course you left. Replays start fresh without erasing best completed runs. Records survive navigation, reload and ordinary browser closure when localStorage is available. Reset adventure clears saved records and unlocks after confirmation.
+
+## World 1 finale
+Complete all five trails to restore Fernleaf Valley. World statistics are available from the title screen, map, and completed-world results. Best completed runs determine the totals: 228 amber, 16 eggs and 14 friends. Perfect every trail for the Golden Amber Champion achievement. Existing saves automatically qualify; no new save keys or replay required. The finale is replayable through World results; incomplete runs do not contribute to saved world totals. No new level layouts, gameplay mechanics or final character assets in this release.
 
 ## Development
 Node.js 22 recommended. Run `npm install`, `npm test`, `npm run dev`, or `npm run build`. GitHub Actions tests and builds the main branch, then deploys dist to GitHub Pages using the repository subpath as Vite's base. In repository Settings > Pages, select GitHub Actions as the publishing source, then run the existing Test, build and deploy to GitHub Pages workflow if needed. No package lock is currently committed, so CI uses npm install rather than npm ci. The Netlify configuration is retained for the legacy fallback; stop its automatic builds in Netlify to conserve credits.
@@ -63,7 +66,9 @@ WebGL 2 is required.
 
 - v0.9.1: repositioned first Crystal Hollow cage (15 to 17), first Canopy Heights cage (17 to 19) and second Canopy Heights cage (41 to 45). Added full cage-footprint support and platform-clearance regression test across all 14 friends. Objective counts, existing save records and other level geometry unchanged. 12/12 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, 60 FPS. Visual note: final Canopy Heights cage intersects the exit gate.
 
-- v0.9.2: moved the Canopy Heights exit from x=96 to x=99, extended final ground to x=100 and playable bounds to x=99. Final cage stays at x=95. Reward lanes, collectible totals and save data unchanged. Added all-world cage-to-exit clearance test and new exit reachability/completion test. Mobile acceptance pending.
+- v0.9.2: moved the Canopy Heights exit from x=96 to x=99, extended final ground to x=100 and playable bounds to x=99. Final cage stays at x=95. Reward lanes, collectible totals and save data unchanged. Added all-world cage-to-exit clearance test and new exit reachability/completion test. 11/11 PASS, 0 FAIL, Samsung Z Fold 8 Ultra / Chrome, 60 FPS; no issues.
+
+- v1.0.0: world summary and story resolution, world-complete and Golden Amber Champion milestones, original victory fanfare, persistent achievement presentation derived from existing records, and responsive statistics screen. Mobile acceptance pending.
 
 ## Progression roadmap
 - v0.6.1: data-driven level loading.

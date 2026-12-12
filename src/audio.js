@@ -37,7 +37,7 @@ function unlock(){
 export function sound(name){
   if(!prefs.sfx||!ctx||ctx.state!=='running'||document.hidden)return;
   const t=ctx.currentTime+.005;
-  const patterns={jump:[[55,.14,.13,'triangle',76]],bite:[[45,.09,.16,'triangle',30]],amber:[[84,.11,.12,'sine',91]],egg:[[72,.13,.12,'triangle'],[79,.16,.12,'triangle']],friend:[[67,.12,.13,'triangle'],[72,.12,.13,'triangle'],[79,.19,.13,'triangle']],damage:[[51,.20,.14,'triangle',34]],checkpoint:[[72,.14,.12,'sine'],[76,.14,.12,'sine'],[81,.20,.12,'sine']],complete:[[72,.12,.12,'triangle'],[76,.12,.12,'triangle'],[79,.12,.12,'triangle'],[84,.28,.12,'triangle']]};
+  const patterns={jump:[[55,.14,.13,'triangle',76]],bite:[[45,.09,.16,'triangle',30]],amber:[[84,.11,.12,'sine',91]],egg:[[72,.13,.12,'triangle'],[79,.16,.12,'triangle']],friend:[[67,.12,.13,'triangle'],[72,.12,.13,'triangle'],[79,.19,.13,'triangle']],damage:[[51,.20,.14,'triangle',34]],checkpoint:[[72,.14,.12,'sine'],[76,.14,.12,'sine'],[81,.20,.12,'sine']],complete:[[72,.12,.12,'triangle'],[76,.12,.12,'triangle'],[79,.12,.12,'triangle'],[84,.28,.12,'triangle']],world:[[67,.16,.13,'triangle'],[72,.16,.13,'triangle'],[76,.16,.13,'triangle'],[79,.20,.13,'triangle'],[76,.16,.13,'triangle'],[79,.20,.13,'triangle'],[84,.42,.14,'triangle']]};
   let offset=0;for(const [n,d,vol,type,end] of patterns[name]||[]){tone(sfxBus,n,t+offset,d,vol,type,end??n);offset+=d*.72;}
 }
 export function pauseMusic(value){paused=value;syncMusic();}

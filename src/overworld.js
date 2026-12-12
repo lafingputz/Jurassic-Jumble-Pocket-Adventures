@@ -4,6 +4,7 @@ import {browserProgressStorage,loadProgress,saveProgress,cleanProgress,nodeStatu
 import mapArt from './fernleaf-map.svg';
 import lockedArt from './fernleaf-map-locked.svg';
 import allOpenArt from './fernleaf-map-all-open.svg';
+import {worldSummary} from './world-summary.js';
 export function startOverworld(version){
   const root=document.querySelector('#overworld');
   const storage=browserProgressStorage();
@@ -19,7 +20,9 @@ export function startOverworld(version){
   function refresh(){
     root.querySelector('#map-art').src=nodeStatus(progress,'1-2')==='locked'?lockedArt:nodeStatus(progress,'1-3')==='locked'?mapArt:allOpenArt;
     for(const {to,g} of routes)g.setAttribute('class',nodeStatus(progress,to)==='locked'?'route-locked':'route-open');
-    const count=completionCount(progress);
+    const count=completionCount(progress),stats=worldSummary(progress);
+    const award=root.querySelector('#map-award');award.hidden=!stats.complete;award.textContent=stats.champion?'★ Golden Amber Champion':'🏆 Fernleaf Valley complete';
+    root.querySelector('#map-summary').textContent=stats.complete?'World results':'World progress';
     note.textContent=count+' / '+world.nodes.length+' levels complete. '+(storageOK?(storage.mode==='local'?'Saved on this browser.':'Saved in this tab only.'):'Storage unavailable; unlocks cannot be retained.');
     for(const [id,b] of buttons){
       const state=nodeStatus(progress,id),l=getLevel(id),rec=progress.records[id];

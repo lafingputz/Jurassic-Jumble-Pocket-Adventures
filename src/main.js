@@ -16,6 +16,7 @@ import {browserProgressStorage,loadProgress,saveProgress,recordCompletion,nodeSt
 import {createBreakables} from './breakables.js';
 import {newPlayer,step} from './physics.js';
 import {sound,pauseMusic} from './audio.js';
+import {worldSummary,worldMilestone} from './world-summary.js';
 import pkg from '../package.json';
 const game=document.querySelector('#game'), error=document.querySelector('#error');
 function fail(e){error.hidden=false;error.textContent='Unable to run the game. WebGL 2 is required. Try another browser or enable hardware acceleration.\n'+(e?.message||e);}
@@ -29,6 +30,8 @@ function start(){
   const returnToMap=()=>location.assign(mapHref(location.pathname,level.id));
   document.querySelector('#back-map').addEventListener('click',()=>{if(confirm('Return to the world map? Your current level run will reset.'))returnToMap();});
   document.querySelector('#results-map').addEventListener('click',returnToMap);
+  const worldButton=document.querySelector('#results-world');
+  worldButton.addEventListener('click',()=>location.assign('?summary=1'));
   document.querySelector('#level-name').textContent=level.id+' · '+level.name;
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -108,9 +111,12 @@ function start(){
     const after=recordCompletion(before,level.id,s);
     const saved=saveProgress(storage,after);
     const unlocked=world.nodes.find(n=>nodeStatus(before,n.levelId)==='locked'&&nodeStatus(after,n.levelId)!=='locked');
-    document.querySelector('#result-unlock').textContent=!saved?'Browser storage unavailable. Completion could not be retained on the map.':unlocked?getLevel(unlocked.levelId).name+' unlocked!':completionCount(after)===world.nodes.length?'All trails completed!':'Completion record updated.';
-    paused=true;input.setEnabled(false);bite.reset();jump=attack=false;acc=0;p.vx=0;pauseMusic(true);sound('complete');
-    resultTitle.textContent=s.perfect?'100% Complete!':'Level Complete!';
+    const stats=worldSummary(after),milestone=saved?worldMilestone(before,after):null;
+    worldButton.hidden=!saved||!stats.complete;
+    worldButton.textContent=milestone?'Celebrate victory!':'World statistics';
+    document.querySelector('#result-unlock').textContent=!saved?'Browser storage unavailable. Completion could not be retained on the map.':milestone==='champion'?'Golden Amber Champion! Every trail perfected.':milestone==='complete'?'Fernleaf Valley complete! All eggs and friends are safe.':unlocked?getLevel(unlocked.levelId).name+' unlocked!':stats.complete?'All trails completed!':'Completion record updated.';
+    paused=true;input.setEnabled(false);bite.reset();jump=attack=false;acc=0;p.vx=0;pauseMusic(true);sound(milestone?'world':'complete');
+    resultTitle.textContent=milestone==='champion'?'Golden Amber Champion!':milestone==='complete'?'World Complete!':s.perfect?'100% Complete!':'Level Complete!';
     resultStats.textContent='🥚 Eggs: '+s.eggs+' / '+objectives.eggTotal+'  ·  🦕 Friends: '+s.friends+' / '+objectives.friendTotal+'  ·  ◆ Amber: '+s.amber+' / '+s.total;
     resultsPanel.hidden=false;document.querySelector('#explore').focus();
   }
